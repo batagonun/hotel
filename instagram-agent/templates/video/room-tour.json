@@ -1,0 +1,15 @@
+{
+  "name": "room-tour",
+  "label": "جولة في الغرفة",
+  "transition": "fade",
+  "transition_seconds": 0.5,
+  "scene_seconds": 3.2,
+  "hook_seconds": 2.6,
+  "end_seconds": 2.8,
+  "chips_on": "end",
+  "cta_default": "احجز إقامتك الآن",
+  "cta_note_default": "الرابط في البايو",
+  "music_default": "assets/music/desert-city.mp3",
+  "required": ["title", "scenes"],
+  "hint": "عنوان = اسم الغرفة أو الجناح، والمشاهد بالترتيب: المدخل ← السرير ← الإطلالة ← الحمّام ← لمسة مميزة. الشرائح = المساحة، عدد الضيوف، الإطلالة، الإفطار."
+}

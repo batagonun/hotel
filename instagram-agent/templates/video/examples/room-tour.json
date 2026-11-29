@@ -1,0 +1,12 @@
+{
+  "template": "room-tour",
+  "title": "جناح النيل",
+  "subtitle": "إطلالة بانورامية على المدينة",
+  "chips": ["٤٥ متراً مربعاً", "ضيفان", "إفطار مشمول"],
+  "scenes": [
+    {"media": "assets/photos/b28/cl_bed.png", "caption": "سرير مقاس كينج ومفارش قطنية فاخرة"},
+    {"media": "assets/photos/b28/rp_marina.png", "caption": "إطلالة مباشرة من الشرفة"},
+    {"media": "assets/photos/b28/rp_sunset.png", "caption": "غروب يومي لا يتكرر"},
+    {"media": "assets/photos/b19/cpl_latte.png", "caption": "قهوة الصباح في الجناح"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "club-event",
+  "label": "فعالية النادي",
+  "transition": "slideleft",
+  "transition_seconds": 0.45,
+  "scene_seconds": 2.6,
+  "hook_seconds": 2.6,
+  "end_seconds": 3.0,
+  "chips_on": "both",
+  "cta_default": "سجّل مكانك الآن",
+  "cta_note_default": "الأماكن محدودة • الرابط في البايو",
+  "music_default": "assets/music/tabuk.mp3",
+  "required": ["title", "scenes", "chips"],
+  "hint": "عنوان = اسم الفعالية، والشرائح إلزامية: التاريخ، الوقت، المكان (وسعر الدخول إن وجد). المشاهد: الأجواء ← النشاط ← الجمهور ← الجوائز أو الختام."
+}

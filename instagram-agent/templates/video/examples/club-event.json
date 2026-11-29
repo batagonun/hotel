@@ -1,0 +1,11 @@
+{
+  "template": "club-event",
+  "title": "يوم العائلة في النادي",
+  "subtitle": "ألعاب ومسابقات للكبار والصغار",
+  "chips": ["الجمعة ١٢ ديسمبر", "٤ عصراً", "الحديقة الرئيسية"],
+  "scenes": [
+    {"media": "assets/photos/b19/walk_kids.png", "caption": "مسارات مشي وأنشطة للأطفال"},
+    {"media": "assets/photos/b22/hv_friends.png", "caption": "مسابقات جماعية للأبناء"},
+    {"media": "assets/photos/b19/walk_meal.png", "caption": "وغداء عائلي في الختام"}
+  ]
+}

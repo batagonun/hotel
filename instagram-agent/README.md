@@ -82,6 +82,7 @@
 | النصوص والإخراج | Playwright + Chromium (`tools/render.mjs`) + ffmpeg | مجاني بالكامل |
 | توثيق المصادر | Firecrawl / بحث ويب + لقطة شاشة بـ Playwright | كل معلومة بمصدر موثوق |
 | مراجعة الريل قبل العرض | MAGNIFIC `video_analyze` | فحص الجودة والإيقاع |
+| المونتاج والفحص الفني للفيديو | ffmpeg-skill (`vendor/ffmpeg-skill/scripts/`) + `tools/hotel_reel.py` | **إلزامي:** `check.py --platform reels` و`look.py` على كل ريل قبل صفحة المراجعة (التفاصيل في 4-ك) |
 
 **كل أسبوعين (مع عرض الخميس):** بحث عن الجديد: أدوات/موصّلات/مهارات اتضافت (ToolSearch، SearchSkills)، تحديثات خوارزمية إنستقرام وفيسبوك، وصيغ تفاعل جديدة. المخرَج: سطرين في عرض الخميس «جديد نجرّبه» + خطة تحسين تفاعل قابلة للقياس (المؤشر، الهدف، المدة).
 
@@ -173,6 +174,60 @@ python3 tools/tts.py <script.txt> x.wav --topic "تراث" --dry-run   # يعر�
 - **الإفصاح:** أي ريل بصوت مولّد يكتب في الكابشن «🤖 فيه صوت متولّد بالذكاء الاصطناعي»، ويتفعّل وسم «AI info» في إنستقرام.
 - **العرض للاعتماد:** الصوت بيتسمع مع الريل في صفحة المراجعة، ومفيش نشر من غير «انشر».
 
+## 4-ك. ريلز القوالب الجاهزة والمونتاج بـ ffmpeg-skill (اعتمدها المستخدم ودمجها 29 نوفمبر 2026)
+> الأداة مقيَّمة 8/10 في رصد 28 نوفمبر (`evaluations/scan-2026-11-28.html`)، وتجربتها بطلب المستخدم.
+
+**إيه اللي اتضاف:**
+| الملف | الدور |
+|---|---|
+| `vendor/ffmpeg-skill/` | نسخة مثبّتة من [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT، بايثون من غير مكتبات خارجية)، السكربتات والمراجع والترخيص فقط. التفاصيل والإصدار في `vendor/ffmpeg-skill/UPSTREAM.md` |
+| `brand/video-brand.json` | الهوية الثابتة للفيديو: ذهبي `E7C873` وكريمي `F4EDE0` وكحلي `0B1418`، خط Cairo، مقاسات النصوص، والمناطق الآمنة لواجهة Reels |
+| `templates/video/*.json` | القوالب الثلاثة: `room-tour` (جولة غرفة)، `dish-of-the-day` (طبق اليوم)، `club-event` (فعالية النادي)، وأمثلة جاهزة في `templates/video/examples/` |
+| `tools/hotel_reel.py` | بيبني الريل كامل من ملف طلب واحد |
+
+**الاستخدام:**
+```bash
+python3 tools/hotel_reel.py templates/video/examples/room-tour.json out/<dir>/<name>.mp4
+# بتعليق صوتي: tts.py الأول (قاعدة 4-ي)، وبعدين الأداة بتمرّره على voiceover.py قبل حرق النصوص
+python3 tools/tts.py reels/<week>/<name>-voice.txt media/<name>-voice.wav --topic "<المحور>"
+python3 tools/hotel_reel.py <spec>.json out/<dir>/<name>.mp4 --voice media/<name>-voice.wav
+```
+**ترتيب الخطوات جوه الأداة:** المشاهد بمقاس 9:16 (الصورة بحركة كاميرا هادئة فوق خلفية مموّهة، والفيديو عبر `fit.py`) ← الضم بانتقال القالب (`join.py`) ← الصوت (`voiceover.py` لو فيه تعليق، وإلا موسيقى القالب بـ `audio.py`) ← ضبط المستوى على -14 LUFS (`loudness.py`) ← حرق النصوص العربية (`caption.py --ass`) ← فحص Reels (`check.py`) وصورة غلاف `<name>-cover.jpg` (قاعدة 4-ط).
+
+**ملف الطلب:** `template` و`title` و`subtitle` و`chips` (سعر، تاريخ، مساحة) و`scenes` (لكل مشهد `media` و`caption`، واختياري `seconds` و`start` للفيديو) و`cta` و`cta_note` و`music` (أو `"none"`). القالب بيرفض الطلب لو فيه حقل إلزامي ناقص، وبيقول المطلوب.
+
+**ملاحظات فنية مهمة:**
+- **العربي:** النصوص بتتحرق من ملف ASS عبر فلتر `ass` (تشكيل كامل بـ HarfBuzz واتجاه من اليمين لليسار). فلتر `subtitles` اللي بيستخدمه `caption.py --srt` على ffmpeg 6.1 بيبوّظ الحروف المنفصلة (إ، ر، س، و) مع خطوط Cairo وTajawal، فممنوع نستخدم `--srt` للعربي مع الخطوط دي.
+- **النص زي ما هو:** الأداة مبتختصرش ولا بتعدّلش الكلام. نكتب الترجمة قصيرة من الأول (سطر أو اتنين، 6 كلمات تقريبًا للمشهد).
+- **الرموز:** نكتب الوحدات بالحروف (`متراً مربعاً` مش `م²`) لأن الرموز المرفوعة بتتلخبط في السطر العربي.
+- **الصور والمقاطع:** صور الأمثلة من `assets/photos` (CC0) للمعاينة بس. الفيديوهات الحقيقية للفنادق والنوادي تكون تصوير المنشأة نفسها، رأسي لو أمكن.
+- **مجاني بالكامل:** ffmpeg وبايثون فقط، من غير أي خدمة سحابية. المدة حوالي 3 دقايق للريل على جهاز عادي، و`--fast` للمعاينة.
+**إزاي الوكيل يستفيد منها جنب أدواته الحالية (إحاطة الوكيل — بطلب المستخدم 29 نوفمبر 2026):**
+> «خاطب وكيل نشر انستجرام بالأداة الجديدة وإمكاناتها وكيف يمكن الاستفادة بها إلى جوار أدواته الموجودة لتحسين المنتج»
+
+الأداة مش بديل لأدواتك، هي طبقة مونتاج وفحص فوقها. كل السكربتات بتتشغّل كده: `python3 vendor/ffmpeg-skill/scripts/<اسم>.py ... --json-brief`، و`--help` بيعرض كل الخيارات، و`references/requests.md` فيه كل طلب وأمره.
+
+| الموقف | الأداة الحالية | إضافة ffmpeg-skill | الفايدة |
+|---|---|---|---|
+| **كل ريل قبل العرض (إلزامي)** | `voiceover.py` / `reel.sh` / `story.py` | `check.py out/<reel>.mp4 --platform reels` ثم `look.py out/<reel>.mp4 --tiles 4x2` | 13 فحص (المقاس، المدة، الإطارات، الترميز، مستوى الصوت -14 LUFS، الذروة) + لوحة لقطات تتحط في صفحة المراجعة بدل ما نكتشف المشكلة بعد النشر |
+| ريل منشأة (غرفة، طبق، فعالية) | — | `tools/hotel_reel.py` بقالب من `templates/video/` | ريل كامل بهويتنا من ملف طلب واحد |
+| ريل بتعليق صوتي | `tts.py` ثم `voiceover.py` | `hotel_reel.py --voice` بيعمل الاتنين ويحرق الترجمة بعدهم | ترجمة عربية مقروءة للي بيتفرج من غير صوت (أغلب مشاهدات Reels) |
+| مستوى الصوت مش مظبوط | `voiceover.py` (-16 LUFS للصوت) | `loudness.py <in> -I -14 --tp -1.5` | المستوى النهائي على معيار إنستقرام من غير ما الصوت يتكسر |
+| مقطع حقيقي فيه سكتات أو بداية بطيئة | — | `silence.py` لحذف السكتات، و`cut.py --start/--end` للقص من غير إعادة ترميز | إيقاع أسرع في أول 3 ثوانٍ (قاعدة `ig-viral`) |
+| مقطع أفقي أو من موبايل | `story.py` | `fit.py <in> --aspect 9:16 --width 1080 --fit blur` | تحويل لمقاس الريل من غير قص الوجوه |
+| إعادة التدوير (`ig-repurpose`) | `render.mjs` للصور | `export.py <reel> --preset facebook` أو `fit.py --aspect 4:5`، و`export.py --preset gif` للمعاينة | نسخة لفيسبوك وللبوست من نفس الريل |
+| لافتة أو شارة على ريل موجود | — | `graphics.py --template sticker/hook/lower-third` | تنبيه «جديد» أو اسم متحدث، مع `--brand` لألوان الهوية (بيرسم العربي عبر فلتر `ass` فالحروف سليمة) |
+| موسيقى تحت مقطع من غير تعليق | `music.py` | `audio.py <in> --music <track> --duck --music-loop` | الموسيقى بتوطى تلقائي تحت أي كلام في المقطع الأصلي |
+
+**قواعد الاستخدام:**
+- قواعد 4-و و4-ز (التنويع) لسه سارية: القوالب هوية ثابتة، بس المشاهد والموسيقى والانتقال بيتغيروا، ومنكررش نفس القالب أكتر من مرة في الأسبوع.
+- `ig-human` إلزامي على نص الترجمة والعنوان والدعوة للحجز قبل ما يدخلوا ملف الطلب.
+- ممنوع تشغيل `caption.py --srt` على نص عربي بخط Cairo (شوف الملاحظات الفنية تحت).
+- لو سكربت رفض المهمة، رسالته بتقول السبب والتعديل المطلوب. لو المشكلة في البيئة، شغّل `python3 vendor/ffmpeg-skill/scripts/_contract.py doctor`.
+- نتيجة `check.py` (عدد الفحوص السليمة وأي تنبيه) تتكتب في صفحة المراجعة جنب درجة `ig-human`.
+
+- **التحديث:** نسخة الأداة ثابتة على commit محدد. أي تحديث يكون بطلب دمج منفصل بعد مراجعة سجل التغييرات.
+
 ## 4-د. النشر الآلي (بروتوكول ثابت — بطلب المستخدم 27 أكتوبر 2026)
 
 > **سبب طلبات التصريح (اتحل 29 أكتوبر):** موصّل Composio في claude.ai (claude.ai/customize/connectors) كان مظبوط على «اسأل دايمًا» لأداة COMPOSIO_MULTI_EXECUTE_TOOL، والإعداد ده بيتقدّم على settings.json. المستخدم غيّره لـ «Always allow» هو و COMPOSIO_MANAGE_CONNECTIONS. لو رجعت الطلبات، أول حاجة نراجع الإعداد ده.
@@ -211,6 +266,7 @@ python3 tools/tts.py <script.txt> x.wav --topic "تراث" --dry-run   # يعر�
 |---|---|---|
 | التصميم والإخراج | HTML/SVG، ثم تحويله إلى صورة عبر Chromium وPlaywright (`tools/render.mjs`) | مفتوح المصدر |
 | اللمسات النهائية (حبيبات وتظليل حواف وتصدير JPEG) | Pillow (`tools/finish.py`) | مفتوح المصدر |
+| ريلز القوالب (مونتاج، نصوص عربية، صوت، فحص Reels) | ffmpeg وffmpeg-skill (`tools/hotel_reel.py`، `vendor/ffmpeg-skill/`) | LGPL/GPL وMIT |
 | الخطوط | Amiri وCairo وCormorant Garamond من Google Fonts (`fonts/`) | SIL Open Font License |
 | بدائل اختيارية | Canva Free وAdobe Express Free وGIMP | مجانية |
 
@@ -226,6 +282,8 @@ python3 tools/finish.py out/<batch>
 # تعليق صوتي (فصحى بنطق مصري للتراث والشعر، وعامية لغيرهما) — راجع 4-ي
 python3 tools/tts.py <voice.txt> media/<name>-voice.wav --topic "<المحور>"
 python3 tools/voiceover.py out/<reel>.mp4 media/<name>-voice.wav out/<reel>-vo.mp4
+# ريل من قالب جاهز (جولة غرفة، طبق اليوم، فعالية النادي) — راجع 4-ك
+python3 tools/hotel_reel.py templates/video/examples/room-tour.json out/<dir>/<name>.mp4 [--voice media/<name>-voice.wav]
 ```
 بعد الدفع إلى GitHub تصبح الصور متاحة لـ Metricool على الرابط:
 `https://raw.githubusercontent.com/batagonun/hotel/<branch>/instagram-agent/out/<batch>/<id>.jpg`
