@@ -1,0 +1,33 @@
+{
+  "_comment": "الهوية البصرية الثابتة لفيديوهات القوالب (tools/hotel_reel.py). الألوان من brand/brand.html، والخط من fonts/.",
+  "handle": "@batagonun",
+  "fonts_dir": "fonts",
+  "font": "Cairo",
+  "colors": {
+    "gold": "E7C873",
+    "cream": "F4EDE0",
+    "ink": "0B1418",
+    "panel": "1B2A30"
+  },
+  "frame": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "safe": {
+    "top": 220,
+    "bottom": 380,
+    "side": 90
+  },
+  "sizes": {
+    "label": 50,
+    "title": 132,
+    "subtitle": 56,
+    "caption": 68,
+    "chip": 46,
+    "cta": 84,
+    "handle": 38
+  },
+  "caption_box_alpha": "38",
+  "music_volume": 0.22
+}

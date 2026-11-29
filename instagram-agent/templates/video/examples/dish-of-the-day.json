@@ -1,0 +1,11 @@
+{
+  "template": "dish-of-the-day",
+  "title": "عدس بالليمون والكمّون",
+  "subtitle": "مطعم الحديقة",
+  "chips": ["٩٥ ج.م", "من ١ إلى ٥ مساءً"],
+  "scenes": [
+    {"media": "assets/photos/b25/te_lentil.png", "caption": "عدس مطهو على مهل مع الخضار"},
+    {"media": "assets/photos/b25/te_beans.png", "caption": "توابل نطحنها كل صباح"},
+    {"media": "assets/photos/b25/te_cup.png", "caption": "ويُقدَّم مع شاي بالنعناع"}
+  ]
+}

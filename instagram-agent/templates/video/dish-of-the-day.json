@@ -1,0 +1,15 @@
+{
+  "name": "dish-of-the-day",
+  "label": "طبق اليوم",
+  "transition": "dissolve",
+  "transition_seconds": 0.4,
+  "scene_seconds": 2.8,
+  "hook_seconds": 2.4,
+  "end_seconds": 2.8,
+  "chips_on": "hook",
+  "cta_default": "متاح اليوم فقط",
+  "cta_note_default": "احجز طاولتك من البايو",
+  "music_default": "assets/music/lasting-hope.mp3",
+  "required": ["title", "scenes"],
+  "hint": "عنوان = اسم الطبق، والعنوان الفرعي = المطعم. المشاهد: الطبق كاملاً ← المكوّنات ← لقطة قريبة ← التقديم. الشرائح = السعر ومواعيد التقديم."
+}

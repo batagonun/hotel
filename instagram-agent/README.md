@@ -173,6 +173,36 @@ python3 tools/tts.py <script.txt> x.wav --topic "تراث" --dry-run   # يعر�
 - **الإفصاح:** أي ريل بصوت مولّد يكتب في الكابشن «🤖 فيه صوت متولّد بالذكاء الاصطناعي»، ويتفعّل وسم «AI info» في إنستقرام.
 - **العرض للاعتماد:** الصوت بيتسمع مع الريل في صفحة المراجعة، ومفيش نشر من غير «انشر».
 
+## 4-ك. ريلز القوالب الجاهزة بـ ffmpeg-skill (تجربة — طلب دمج بانتظار اعتماد المستخدم، 29 نوفمبر 2026)
+> الأداة مقيَّمة 8/10 في رصد 28 نوفمبر (`evaluations/scan-2026-11-28.html`)، وتجربتها بطلب المستخدم.
+
+**إيه اللي اتضاف:**
+| الملف | الدور |
+|---|---|
+| `vendor/ffmpeg-skill/` | نسخة مثبّتة من [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT، بايثون من غير مكتبات خارجية)، السكربتات والمراجع والترخيص فقط. التفاصيل والإصدار في `vendor/ffmpeg-skill/UPSTREAM.md` |
+| `brand/video-brand.json` | الهوية الثابتة للفيديو: ذهبي `E7C873` وكريمي `F4EDE0` وكحلي `0B1418`، خط Cairo، مقاسات النصوص، والمناطق الآمنة لواجهة Reels |
+| `templates/video/*.json` | القوالب الثلاثة: `room-tour` (جولة غرفة)، `dish-of-the-day` (طبق اليوم)، `club-event` (فعالية النادي)، وأمثلة جاهزة في `templates/video/examples/` |
+| `tools/hotel_reel.py` | بيبني الريل كامل من ملف طلب واحد |
+
+**الاستخدام:**
+```bash
+python3 tools/hotel_reel.py templates/video/examples/room-tour.json out/<dir>/<name>.mp4
+# بتعليق صوتي: tts.py الأول (قاعدة 4-ي)، وبعدين الأداة بتمرّره على voiceover.py قبل حرق النصوص
+python3 tools/tts.py reels/<week>/<name>-voice.txt media/<name>-voice.wav --topic "<المحور>"
+python3 tools/hotel_reel.py <spec>.json out/<dir>/<name>.mp4 --voice media/<name>-voice.wav
+```
+**ترتيب الخطوات جوه الأداة:** المشاهد بمقاس 9:16 (الصورة بحركة كاميرا هادئة فوق خلفية مموّهة، والفيديو عبر `fit.py`) ← الضم بانتقال القالب (`join.py`) ← الصوت (`voiceover.py` لو فيه تعليق، وإلا موسيقى القالب بـ `audio.py`) ← ضبط المستوى على -14 LUFS (`loudness.py`) ← حرق النصوص العربية (`caption.py --ass`) ← فحص Reels (`check.py`) وصورة غلاف `<name>-cover.jpg` (قاعدة 4-ط).
+
+**ملف الطلب:** `template` و`title` و`subtitle` و`chips` (سعر، تاريخ، مساحة) و`scenes` (لكل مشهد `media` و`caption`، واختياري `seconds` و`start` للفيديو) و`cta` و`cta_note` و`music` (أو `"none"`). القالب بيرفض الطلب لو فيه حقل إلزامي ناقص، وبيقول المطلوب.
+
+**ملاحظات فنية مهمة:**
+- **العربي:** النصوص بتتحرق من ملف ASS عبر فلتر `ass` (تشكيل كامل بـ HarfBuzz واتجاه من اليمين لليسار). فلتر `subtitles` اللي بيستخدمه `caption.py --srt` على ffmpeg 6.1 بيبوّظ الحروف المنفصلة (إ، ر، س، و) مع خطوط Cairo وTajawal، فممنوع نستخدم `--srt` للعربي مع الخطوط دي.
+- **النص زي ما هو:** الأداة مبتختصرش ولا بتعدّلش الكلام. نكتب الترجمة قصيرة من الأول (سطر أو اتنين، 6 كلمات تقريبًا للمشهد).
+- **الرموز:** نكتب الوحدات بالحروف (`متراً مربعاً` مش `م²`) لأن الرموز المرفوعة بتتلخبط في السطر العربي.
+- **الصور والمقاطع:** صور الأمثلة من `assets/photos` (CC0) للمعاينة بس. الفيديوهات الحقيقية للفنادق والنوادي تكون تصوير المنشأة نفسها، رأسي لو أمكن.
+- **مجاني بالكامل:** ffmpeg وبايثون فقط، من غير أي خدمة سحابية. المدة حوالي 3 دقايق للريل على جهاز عادي، و`--fast` للمعاينة.
+- **التحديث:** نسخة الأداة ثابتة على commit محدد. أي تحديث يكون بطلب دمج منفصل بعد مراجعة سجل التغييرات.
+
 ## 4-د. النشر الآلي (بروتوكول ثابت — بطلب المستخدم 27 أكتوبر 2026)
 
 > **سبب طلبات التصريح (اتحل 29 أكتوبر):** موصّل Composio في claude.ai (claude.ai/customize/connectors) كان مظبوط على «اسأل دايمًا» لأداة COMPOSIO_MULTI_EXECUTE_TOOL، والإعداد ده بيتقدّم على settings.json. المستخدم غيّره لـ «Always allow» هو و COMPOSIO_MANAGE_CONNECTIONS. لو رجعت الطلبات، أول حاجة نراجع الإعداد ده.
@@ -211,6 +241,7 @@ python3 tools/tts.py <script.txt> x.wav --topic "تراث" --dry-run   # يعر�
 |---|---|---|
 | التصميم والإخراج | HTML/SVG، ثم تحويله إلى صورة عبر Chromium وPlaywright (`tools/render.mjs`) | مفتوح المصدر |
 | اللمسات النهائية (حبيبات وتظليل حواف وتصدير JPEG) | Pillow (`tools/finish.py`) | مفتوح المصدر |
+| ريلز القوالب (مونتاج، نصوص عربية، صوت، فحص Reels) | ffmpeg وffmpeg-skill (`tools/hotel_reel.py`، `vendor/ffmpeg-skill/`) | LGPL/GPL وMIT |
 | الخطوط | Amiri وCairo وCormorant Garamond من Google Fonts (`fonts/`) | SIL Open Font License |
 | بدائل اختيارية | Canva Free وAdobe Express Free وGIMP | مجانية |
 
@@ -226,6 +257,8 @@ python3 tools/finish.py out/<batch>
 # تعليق صوتي (فصحى بنطق مصري للتراث والشعر، وعامية لغيرهما) — راجع 4-ي
 python3 tools/tts.py <voice.txt> media/<name>-voice.wav --topic "<المحور>"
 python3 tools/voiceover.py out/<reel>.mp4 media/<name>-voice.wav out/<reel>-vo.mp4
+# ريل من قالب جاهز (جولة غرفة، طبق اليوم، فعالية النادي) — راجع 4-ك
+python3 tools/hotel_reel.py templates/video/examples/room-tour.json out/<dir>/<name>.mp4 [--voice media/<name>-voice.wav]
 ```
 بعد الدفع إلى GitHub تصبح الصور متاحة لـ Metricool على الرابط:
 `https://raw.githubusercontent.com/batagonun/hotel/<branch>/instagram-agent/out/<batch>/<id>.jpg`
