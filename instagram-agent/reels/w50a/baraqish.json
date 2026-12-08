@@ -1,0 +1,90 @@
+{
+ "id": "baraqish",
+ "series": "مثل وحكاية",
+ "music": "darkest-child.mp3",
+ "accent": "#ff9a3c",
+ "filter": "brightness(1.05) contrast(1.05)",
+ "src": "📚 الميداني، «مجمع الأمثال» · العسكري، «جمهرة الأمثال»<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
+ "voice_file": "reels/w50a/baraqish-voice.m4a",
+ "voice_offset": 0.6,
+ "layers": [
+  {
+   "type": "cards",
+   "dur": 4.4,
+   "bg": "../../assets/w50a/baraqish-1.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "<b>«على أهلها جنت براقش»</b><br>براقش ما كانتش ست… 🐕",
+     "top": 380,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 8.68,
+   "bg": "../../assets/w50a/baraqish-2.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "غارة <b>بالليل</b>",
+     "top": 1300,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 5.62,
+   "bg": "../../assets/w50a/baraqish-3.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "القبيلة <b>استخبّت</b> في الضلمة",
+     "top": 1300,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 4.84,
+   "bg": "../../assets/w50a/baraqish-4.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "المغيرين كانوا <b>خلاص ماشيين</b>",
+     "top": 1300,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 3.46,
+   "bg": "../../assets/w50a/baraqish-5.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "وفجأة… <b>براقش نبحت</b>",
+     "top": 1300,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 5.07,
+   "bg": "../../assets/w50a/baraqish-6.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "«على أهلها <b>جنت براقش</b>»",
+     "top": 1300,
+     "at": 0.3
+    }
+   ]
+  }
+ ]
+}

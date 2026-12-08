@@ -1,0 +1,90 @@
+{
+ "id": "thawr",
+ "series": "مثل وحكاية",
+ "music": "ancient-rite.mp3",
+ "accent": "#ff6b4a",
+ "filter": "brightness(1) contrast(1.05)",
+ "src": "📚 الميداني، «مجمع الأمثال»، المثل 81 (المكتبة الشاملة)<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
+ "voice_file": "reels/w50a/thawr-voice.m4a",
+ "voice_offset": 0.6,
+ "layers": [
+  {
+   "type": "cards",
+   "dur": 8.91,
+   "bg": "../../assets/w50a/thawr-1.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "<b>«أُكِلتُ يوم أُكِل الثور الأبيض»</b> 🐂",
+     "top": 380,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 6.56,
+   "bg": "../../assets/w50a/thawr-2.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "الأسد <b>مش قادر عليهم</b><br>طول ما هما مع بعض",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 14.18,
+   "bg": "../../assets/w50a/thawr-3.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "«سيبوني آكل <b>الأبيض</b>»",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 8.2,
+   "bg": "../../assets/w50a/thawr-4.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "وبعده <b>الأسود</b>…<br>والأحمر ساكت",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 3.11,
+   "bg": "../../assets/w50a/thawr-5.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "ولما جه <b>دور الأحمر</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 11.39,
+   "bg": "../../assets/w50a/thawr-6.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "«أُكِلتُ يوم أُكِل <b>الثور الأبيض</b>»",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "id": "hunain",
+ "series": "مثل وحكاية",
+ "music": "sneaky-snitch.mp3",
+ "accent": "#e9b44c",
+ "filter": "brightness(1) contrast(1.05)",
+ "src": "📚 الميداني، «مجمع الأمثال»، المثل 1568 (المكتبة الشاملة)<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
+ "voice_file": "reels/w50a/hunain-voice.m4a",
+ "voice_offset": 0.6,
+ "layers": [
+  {
+   "type": "cards",
+   "dur": 6.88,
+   "bg": "../../assets/w50a/hunain-1.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "<b>«رجع بخُفَّي حُنين»</b><br>طب مين حُنين؟ 👞",
+     "top": 380,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 7.05,
+   "bg": "../../assets/w50a/hunain-2.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "أعرابي فضل يفاصل معاه<br>لحد ما <b>زهّقه</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 8.95,
+   "bg": "../../assets/w50a/hunain-3.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "رمى فردة في الطريق…<br>و<b>التانية بعيد</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 9.7,
+   "bg": "../../assets/w50a/hunain-4.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "الأعرابي ساب <b>ناقته</b><br>ورجع يجيب الفردة الأولى",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 11.35,
+   "bg": "../../assets/w50a/hunain-5.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "و<b>حُنين خد الناقة</b><br>باللي عليها 🐪",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 13.64,
+   "bg": "../../assets/w50a/hunain-6.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "«جئتكم <b>بخُفَّي حُنين</b>»",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  }
+ ]
+}

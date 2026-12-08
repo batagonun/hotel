@@ -9,3 +9,6 @@
 | desert-city.mp3 | Desert City |
 | tabuk.mp3 | Tabuk |
 | lasting-hope.mp3 | Lasting Hope |
+| sneaky-snitch.mp3 | Sneaky Snitch |
+| darkest-child.mp3 | Darkest Child |
+| ancient-rite.mp3 | Ancient Rite |
