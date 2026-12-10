@@ -3,7 +3,7 @@
  "series": "مثل وحكاية",
  "music": "lightless-dawn.mp3",
  "accent": "#e3a857",
- "filter": "brightness(1.02) contrast(1.04)",
+ "filter": "brightness(.82) contrast(1.06)",
  "src": "📚 الميداني، «مجمع الأمثال»، المثل 828 (المكتبة الشاملة)<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
  "voice_file": "reels/w50b/sinnimar-voice.m4a",
  "voice_offset": 0.6,
@@ -24,7 +24,7 @@
   {
    "type": "cards",
    "dur": 4.14,
-   "bg": "../../assets/w50b/sinnimar-2.png",
+   "bg": "../../assets/w50b/sinnimar-3.png",
    "kb": "out",
    "cards": [
     {
@@ -37,7 +37,7 @@
   {
    "type": "cards",
    "dur": 6.39,
-   "bg": "../../assets/w50b/sinnimar-3.png",
+   "bg": "../../assets/w50b/sinnimar-5.png",
    "kb": "in",
    "cards": [
     {
