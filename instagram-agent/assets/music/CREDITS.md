@@ -12,3 +12,6 @@
 | sneaky-snitch.mp3 | Sneaky Snitch |
 | darkest-child.mp3 | Darkest Child |
 | ancient-rite.mp3 | Ancient Rite |
+| hidden-agenda.mp3 | Hidden Agenda |
+| lightless-dawn.mp3 | Lightless Dawn |
+| black-vortex.mp3 | Black Vortex |

@@ -1,0 +1,90 @@
+{
+ "id": "zabba",
+ "series": "مثل وحكاية",
+ "music": "hidden-agenda.mp3",
+ "accent": "#f0c060",
+ "filter": "brightness(1) contrast(1.05)",
+ "src": "📚 الميداني، «مجمع الأمثال»، المثل 1250 (المكتبة الشاملة)<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
+ "voice_file": "reels/w50b/zabba-voice.m4a",
+ "voice_offset": 0.6,
+ "layers": [
+  {
+   "type": "cards",
+   "dur": 6.77,
+   "bg": "../../assets/w50b/zabba-1.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "<b>«بيدي لا بيد عمرو»</b><br>قالتها ملكة… قبل ما تموت بلحظة 👑",
+     "top": 380,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 5.35,
+   "bg": "../../assets/w50b/zabba-2.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "دعته يتجوزها… و<b>هي ناوية تنتقم</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 6.84,
+   "bg": "../../assets/w50b/zabba-3.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "قصير حذّره… و<b>ماسمعش الكلام</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 8.72,
+   "bg": "../../assets/w50b/zabba-4.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "قصير <b>جدع أنفه بإيده</b><br>عشان تصدّقه",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 7.92,
+   "bg": "../../assets/w50b/zabba-5.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "والقافلة… <b>كلها رجالة مسلحين</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 12.37,
+   "bg": "../../assets/w50b/zabba-6.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "«بيدي… <b>لا بيد عمرو</b>»",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  }
+ ]
+}

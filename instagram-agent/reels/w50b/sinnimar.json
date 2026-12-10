@@ -1,0 +1,90 @@
+{
+ "id": "sinnimar",
+ "series": "مثل وحكاية",
+ "music": "lightless-dawn.mp3",
+ "accent": "#e3a857",
+ "filter": "brightness(1.02) contrast(1.04)",
+ "src": "📚 الميداني، «مجمع الأمثال»، المثل 828 (المكتبة الشاملة)<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
+ "voice_file": "reels/w50b/sinnimar-voice.m4a",
+ "voice_offset": 0.6,
+ "layers": [
+  {
+   "type": "cards",
+   "dur": 8.6,
+   "bg": "../../assets/w50b/sinnimar-1.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "<b>«جزاء سنمّار»</b><br>أغلى تمن اتدفع في مهندس 🏛️",
+     "top": 380,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 4.14,
+   "bg": "../../assets/w50b/sinnimar-2.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "بنى قصر <b>الخورنق</b> للنعمان",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 6.39,
+   "bg": "../../assets/w50b/sinnimar-3.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "قصر <b>ماحدش شاف زيه</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 4.64,
+   "bg": "../../assets/w50b/sinnimar-4.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "ولما خلّص… <b>رماه من فوقه</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 6.42,
+   "bg": "../../assets/w50b/sinnimar-5.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "عشان <b>مايبنيش زيه لحد تاني</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 11.73,
+   "bg": "../../assets/w50b/sinnimar-3.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "«<b>جزاء سنمّار</b>»",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  }
+ ]
+}

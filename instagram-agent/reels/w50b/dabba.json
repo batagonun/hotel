@@ -1,0 +1,90 @@
+{
+ "id": "dabba",
+ "series": "مثل وحكاية",
+ "music": "black-vortex.mp3",
+ "accent": "#e04a3a",
+ "filter": "brightness(1) contrast(1.06)",
+ "src": "📚 الميداني، «مجمع الأمثال»، «الحديث ذو شجون» و«سبق السيف العذل» (المكتبة الشاملة)<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
+ "voice_file": "reels/w50b/dabba-voice.m4a",
+ "voice_offset": 0.6,
+ "layers": [
+  {
+   "type": "cards",
+   "dur": 8.15,
+   "bg": "../../assets/w50b/dabba-1.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "حكاية واحدة… طلع منها <b>3 أمثال</b> ⚔️",
+     "top": 380,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 3.47,
+   "bg": "../../assets/w50b/dabba-2.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "رجع <b>سعد</b>… وما رجعش <b>سعيد</b>",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 7.09,
+   "bg": "../../assets/w50b/dabba-3.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "«<b>أسعدٌ أم سعيد؟</b>»",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 6.96,
+   "bg": "../../assets/w50b/dabba-4.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "بعد سنين… <b>بُردة ابنه</b> على راجل غريب",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 9.54,
+   "bg": "../../assets/w50b/dabba-5.png",
+   "kb": "in",
+   "cards": [
+    {
+     "t": "«<b>الحديث ذو شجون</b>»",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "dur": 18.55,
+   "bg": "../../assets/w50b/dabba-6.png",
+   "kb": "out",
+   "cards": [
+    {
+     "t": "«<b>سبق السيف العذل</b>»",
+     "top": 1250,
+     "at": 0.3
+    }
+   ]
+  }
+ ]
+}
