@@ -1,0 +1,11 @@
+{
+ "batch": "2026-12-w50b",
+ "post": "2026-12-14-sinnimar-story",
+ "date": "2026-12-14T19:00",
+ "status": "scheduled",
+ "format": "STORY",
+ "media": "out/w50b/stories/2026-12-14-sinnimar.jpg",
+ "publish_via": "composio",
+ "media_url": "https://raw.githubusercontent.com/batagonun/hotel/1d5cb8fa333ede837ee674bd7203c399460e19b0/instagram-agent/out/w50b/stories/2026-12-14-sinnimar.jpg",
+ "approved": "2026-12-11"
+}
