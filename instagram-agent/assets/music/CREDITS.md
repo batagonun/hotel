@@ -15,3 +15,5 @@
 | hidden-agenda.mp3 | Hidden Agenda |
 | lightless-dawn.mp3 | Lightless Dawn |
 | black-vortex.mp3 | Black Vortex |
+| carefree.mp3 | Carefree |
+| inspired.mp3 | Inspired |
