@@ -34,8 +34,15 @@ if voiced:
         if regen:
             open(txt, 'w', encoding='utf-8').write(L['say'])
             env = dict(os.environ, GEMINI_API_KEY='dummy')
-            subprocess.run(['python3', '-I', os.path.join(ROOT, 'tools', 'tts.py'), txt, wav, '--topic', S['voice_topic']]
-                           + (['--voice', S['voice']] if S.get('voice') else []), check=True, env=env)
+            import time
+            for attempt in range(6):
+                r = subprocess.run(['python3', '-I', os.path.join(ROOT, 'tools', 'tts.py'), txt, wav, '--topic', S['voice_topic']]
+                                   + (['--voice', S['voice']] if S.get('voice') else []), env=env)
+                if r.returncode == 0: break
+                time.sleep(30)
+            else:
+                sys.exit('tts failed')
+            time.sleep(21)
         L['_vd'] = wav_dur(wav)
         L['dur'] = max(L['dur'], round(L['_vd'] + 1.0, 2))
 
