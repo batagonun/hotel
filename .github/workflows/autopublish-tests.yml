@@ -1,0 +1,23 @@
+# اختبارات الناشر الآلي: تعمل عند أي تغيير في كوده، بدون أي أسرار وبمحاكاة كاملة.
+name: الناشر الآلي - الاختبارات
+
+on:
+  pull_request:
+    paths: ['instagram-agent/autopublisher-app/**', '.github/workflows/autopublish*.yml']
+  push:
+    branches: [main]
+    paths: ['instagram-agent/autopublisher-app/**', '.github/workflows/autopublish*.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (mock transport)
+        working-directory: instagram-agent/autopublisher-app
+        run: python3 -m unittest discover -s tests -v

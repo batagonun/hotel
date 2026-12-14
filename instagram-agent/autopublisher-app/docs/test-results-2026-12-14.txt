@@ -1,0 +1,25 @@
+test_cli_dry_run_mock (test_autopublisher.TestCli.test_cli_dry_run_mock) ... ok
+test_kill_switch (test_autopublisher.TestCli.test_kill_switch) ... ok
+test_active_from_excludes_older_posts (test_autopublisher.TestHygiene.test_active_from_excludes_older_posts) ... ok
+test_old_unpublished_files_ignored_after_lookback (test_autopublisher.TestHygiene.test_old_unpublished_files_ignored_after_lookback) ... ok
+test_auth_error_flags_reconnect (test_autopublisher.TestPublishing.test_auth_error_flags_reconnect) ... ok
+test_dry_run_changes_nothing (test_autopublisher.TestPublishing.test_dry_run_changes_nothing) ... ok
+test_evening_alert_when_no_reel_tomorrow (test_autopublisher.TestPublishing.test_evening_alert_when_no_reel_tomorrow) ... ok
+test_existing_caption_not_reposted (test_autopublisher.TestPublishing.test_existing_caption_not_reposted) ... ok
+test_followup_phase_compensates_missed_reel (test_autopublisher.TestPublishing.test_followup_phase_compensates_missed_reel) ... ok
+test_followup_phase_no_duplicate_when_agent_published (test_autopublisher.TestPublishing.test_followup_phase_no_duplicate_when_agent_published) ... ok
+test_followup_phase_waits_for_old_agent (test_autopublisher.TestPublishing.test_followup_phase_waits_for_old_agent) ... ok
+test_foreign_media_url_blocked (test_autopublisher.TestPublishing.test_foreign_media_url_blocked) ... ok
+test_incomplete_file_reported_not_published (test_autopublisher.TestPublishing.test_incomplete_file_reported_not_published) ... ok
+test_instagram_fails_facebook_still_posts_then_retry (test_autopublisher.TestPublishing.test_instagram_fails_facebook_still_posts_then_retry) ... ok
+test_no_evening_alert_when_reel_exists (test_autopublisher.TestPublishing.test_no_evening_alert_when_reel_exists) ... ok
+test_reel_published_on_both_and_marked (test_autopublisher.TestPublishing.test_reel_published_on_both_and_marked) ... ok
+test_second_run_does_not_republish (test_autopublisher.TestPublishing.test_second_run_does_not_republish) ... ok
+test_story_only_phase_skips_reels (test_autopublisher.TestPublishing.test_story_only_phase_skips_reels) ... ok
+test_story_published_once (test_autopublisher.TestPublishing.test_story_published_once) ... ok
+test_due_two_minutes_early (test_autopublisher.TestTiming.test_due_two_minutes_early) ... ok
+test_egypt_summer_time (test_autopublisher.TestTiming.test_egypt_summer_time) ... ok
+test_not_due_before_time (test_autopublisher.TestTiming.test_not_due_before_time) ... ok
+test_too_late_after_grace (test_autopublisher.TestTiming.test_too_late_after_grace) ... ok
+Ran 23 tests in 0.523s
+OK
