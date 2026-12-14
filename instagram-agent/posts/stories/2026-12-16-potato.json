@@ -1,0 +1,13 @@
+{
+ "batch": "2026-12-w50c",
+ "post": "2026-12-16-potato-story",
+ "teases": "2026-12-17-potato",
+ "date": "2026-12-16T19:00",
+ "status": "scheduled",
+ "format": "STORY",
+ "media": "out/w50c/stories/2026-12-16-potato.jpg",
+ "publish_via": "composio",
+ "media_url": "https://raw.githubusercontent.com/batagonun/hotel/f4058be6dfa7aa4880d854584ea2690aa5ee52fe/instagram-agent/out/w50c/stories/2026-12-16-potato.jpg",
+ "approved": "2026-12-14",
+ "approval_text": "انشر"
+}
