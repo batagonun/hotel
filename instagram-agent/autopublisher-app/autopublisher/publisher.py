@@ -85,9 +85,21 @@ def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
     plan.too_late = [p for p in plan.too_late if p.fmt in formats]
     for post, errs in plan.invalid:
         rep.problems.append(f"ملف {post.path.name} معتمد لكنه ناقص: {'، '.join(errs)}")
+    late_captions = None
     for post in plan.too_late:
-        if not ledger.get(post.post_id, "ig"):
-            rep.problems.append(f"«{post.post_id}» فات ميعاده بأكثر من {grace_hours:g} ساعات ولم يُنشر؛ محتاج قرار المالك")
+        if ledger.get(post.post_id, "ig"):
+            continue
+        if post.fmt == "REEL":
+            # ممكن يكون اتنشر بطريقة تانية (الوكيل القديم أو يدويًا): نتأكد من المنصة قبل التنبيه
+            if late_captions is None:
+                try:
+                    late_captions = transport.recent_ig_captions(10)
+                except PublishError:
+                    late_captions = []
+            if _already_on(post.first_line, late_captions):
+                rep.notes.append(f"{post.post_id}: منشور بالفعل على إنستجرام (خارج البرنامج)")
+                continue
+        rep.problems.append(f"«{post.post_id}» فات ميعاده بأكثر من {grace_hours:g} ساعات ولم يُنشر؛ محتاج قرار المالك")
 
     for post in plan.due:
         if post.fmt not in formats:

@@ -50,15 +50,20 @@ def main(argv=None) -> int:
     if a.check:
         return check(make_transport())
 
-    if os.environ.get("AUTOPUBLISH_ENABLED", "true").lower() != "true" and not a.dry_run:
+    dry = a.dry_run or os.environ.get("DRY_RUN", "false").lower() == "true"
+    enabled = os.environ.get("AUTOPUBLISH_ENABLED", "true").lower() == "true"
+    if not enabled and not dry:
         print("الناشر متوقف بمفتاح AUTOPUBLISH_ENABLED؛ لا شيء يُنشر.")
         return 0
+
+    formats = {f.strip().upper() for f in a.formats.split(",") if f.strip()}
+    if dry:
+        formats = {"REEL", "STORY"}  # مرحلة الظل: نعرض قرار البرنامج لكل الصيغ
 
     now = datetime.fromisoformat(a.now).replace(tzinfo=CAIRO) if a.now else datetime.now(CAIRO)
     rep = run(Path(a.queue), make_transport(), now=now,
               ledger_path=Path(a.ledger) if a.ledger else None,
-              formats={f.strip().upper() for f in a.formats.split(",") if f.strip()},
-              dry_run=a.dry_run or os.environ.get("DRY_RUN", "false").lower() == "true",
+              formats=formats, dry_run=dry,
               grace_hours=a.grace_hours, reel_min_delay=a.reel_min_delay,
               active_from=datetime.fromisoformat(a.active_from).replace(tzinfo=CAIRO) if a.active_from else None)
     md = summary_markdown(rep)
@@ -66,6 +71,8 @@ def main(argv=None) -> int:
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(md + "\n")
+    if dry:
+        return 0  # مرحلة الظل: تقرير فقط، بلا تنبيهات ولا بريد فشل
     notify(rep)
     return 0 if rep.ok else 1  # الفشل يجعل GitHub يرسل بريد تنبيه
 

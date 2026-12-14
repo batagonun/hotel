@@ -63,6 +63,13 @@ class TestTiming(Base):
         self.assertEqual(cairo("2026-12-15T10:00").utcoffset().total_seconds(), 2 * 3600)
 
 
+class TestLate(Base):
+    def test_late_reel_already_published_elsewhere_is_not_alarm(self):
+        cap = json.loads((self.q / "noon" / "2026-12-14-sinnimar.json").read_text(encoding="utf-8"))["caption"]
+        rep = run(self.q, MockTransport(ig_captions=[cap]), now=cairo("2026-12-14T19:30"), check_tomorrow=False)
+        self.assertFalse(any("sinnimar" in x for x in rep.problems))
+
+
 class TestHygiene(Base):
     def test_old_unpublished_files_ignored_after_lookback(self):
         plan = plan_run(load_queue(self.q), cairo("2026-12-20T10:00"))
@@ -227,6 +234,19 @@ class TestCli(Base):
         t._rpc = lambda m, p: {"content": [{"type": "text", "text": _j.dumps(reply)}]}
         with self.assertRaises(transports.PublishError):
             t.recent_fb_texts(5)
+
+    def test_shadow_runs_without_enable_flag_and_never_fails(self):
+        env = dict(os.environ, TRANSPORT="mock", AUTOPUBLISH_ENABLED="false", DRY_RUN="true", FORMATS="STORY")
+        r = subprocess.run([sys.executable, "-m", "autopublisher", "--queue", str(self.q),
+                            "--now", "2026-12-20T19:20"], cwd=ROOT, env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("مفيش ريل معتمد لبكرة", r.stdout)  # يظهر في التقرير بدون فشل
+
+    def test_shadow_shows_reels_even_if_formats_is_story(self):
+        env = dict(os.environ, TRANSPORT="mock", AUTOPUBLISH_ENABLED="false", DRY_RUN="true", FORMATS="STORY")
+        r = subprocess.run([sys.executable, "-m", "autopublisher", "--queue", str(self.q),
+                            "--now", "2026-12-14T12:01"], cwd=ROOT, env=env, capture_output=True, text=True)
+        self.assertIn("REEL «2026-12-14-sinnimar»", r.stdout)
 
     def test_kill_switch(self):
         env = dict(os.environ, TRANSPORT="mock", AUTOPUBLISH_ENABLED="false")
