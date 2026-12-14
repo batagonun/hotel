@@ -1,0 +1,81 @@
+# الناشر الآلي لإنستجرام وفيسبوك.
+# آمن عند الدمج: لا ينشر شيئًا حتى يُضبط المتغير AUTOPUBLISH_ENABLED=true ويُلغى وضع التجربة DRY_RUN.
+# يحل تدريجيًا محل: نشر الريل 9:58 و11:58، ونشر الستوري 18:52، والمتابعة 10:15 و11:15 و19:15 في جلسة Claude.
+name: الناشر الآلي - إنستجرام وفيسبوك
+
+on:
+  schedule:
+    # التشغيل الأساسي قبل الموعد بدقيقتين، بتوقيت القاهرة (ميزة timezone، سجل تغييرات GitHub مارس 2026)
+    - cron: '58 9,11,18 * * *'
+      timezone: 'Africa/Cairo'
+    # المتابعة والتعويض بعد الموعد بـ20 دقيقة، ومساءً فحص وجود ريل معتمد لبكرة
+    - cron: '20 10,12,19 * * *'
+      timezone: 'Africa/Cairo'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = اختبار اتصال للقراءة فقط، dry-run = تجربة بلا نشر، publish = تشغيل فعلي'
+        type: choice
+        options: [check, dry-run, publish]
+        default: check
+
+concurrency:
+  group: autopublish        # تشغيلان لا يعملان معًا أبدًا، لمنع النشر المزدوج
+  cancel-in-progress: false
+
+permissions:
+  contents: write           # لتحديث status إلى published في ملفات الطابور فقط
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'scheduled' }}
+      TRANSPORT: ${{ vars.TRANSPORT || 'composio' }}
+      AUTOPUBLISH_ENABLED: ${{ vars.AUTOPUBLISH_ENABLED || 'false' }}
+      FORMATS: ${{ vars.FORMATS || 'STORY' }}
+      DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode != 'publish') && 'true' || (vars.DRY_RUN || 'true') }}
+      ACTIVE_FROM: ${{ vars.ACTIVE_FROM }}
+      REEL_MIN_DELAY_MINUTES: ${{ vars.REEL_MIN_DELAY_MINUTES || '0' }}
+      GRACE_HOURS: '6'
+      FB_PAGE_ID: ${{ vars.FB_PAGE_ID || '1440501585815009' }}
+      COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+      COMPOSIO_IG_ACCOUNT: ${{ secrets.COMPOSIO_IG_ACCOUNT }}
+      COMPOSIO_FB_ACCOUNT: ${{ secrets.COMPOSIO_FB_ACCOUNT }}
+      META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      GRAPH_VERSION: ${{ vars.GRAPH_VERSION || 'v23.0' }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      QUEUE_BRANCH: ${{ vars.QUEUE_BRANCH || 'main' }}
+    steps:
+      - name: Checkout tool (main)
+        uses: actions/checkout@v4
+        with:
+          path: tool
+          sparse-checkout: instagram-agent/autopublisher-app
+      - name: Checkout queue branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.QUEUE_BRANCH }}
+          path: queue
+          sparse-checkout: instagram-agent/posts
+      - name: Read-only connection check
+        if: env.MODE == 'check'
+        working-directory: tool/instagram-agent/autopublisher-app
+        run: python3 -m autopublisher --queue "$GITHUB_WORKSPACE/queue/instagram-agent/posts" --check
+      - name: Run publisher
+        if: env.MODE != 'check'
+        working-directory: tool/instagram-agent/autopublisher-app
+        run: python3 -m autopublisher --queue "$GITHUB_WORKSPACE/queue/instagram-agent/posts"
+      - name: Save status back to queue branch
+        if: always() && env.MODE != 'check' && env.DRY_RUN != 'true' && env.AUTOPUBLISH_ENABLED == 'true'
+        working-directory: queue
+        run: |
+          git config user.name  "autopublisher-bot"
+          git config user.email "autopublisher-bot@users.noreply.github.com"
+          git add instagram-agent/posts
+          git diff --cached --quiet && exit 0
+          git commit -m "autopublish: status update $(TZ=Africa/Cairo date +%F_%H:%M)"
+          for i in 1 2 3; do git pull --rebase origin "$QUEUE_BRANCH" && git push origin "HEAD:$QUEUE_BRANCH" && exit 0; sleep 5; done
+          exit 1
