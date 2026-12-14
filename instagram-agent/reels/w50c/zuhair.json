@@ -4,7 +4,7 @@
  "music": "desert-city.mp3",
  "accent": "#e8b04a",
  "verse_top": 760,
- "verse_size": 66,
+ "verse_size": 70,
  "filter": "brightness(.9) contrast(1.05)",
  "src": "📚 معلقة زهير بن أبي سلمى (الديوان aldiwan.net)<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
  "layers": [
@@ -39,7 +39,7 @@
   {
    "type": "verse",
    "dur": 7.22,
-   "bg": "../../assets/w50c/zuhair-paper1.png",
+   "bg": "../../assets/w50c/zuhair-paper1-dark.png",
    "kb": "in",
    "lines": [
     [
@@ -71,7 +71,7 @@
   {
    "type": "verse",
    "dur": 7.0,
-   "bg": "../../assets/w50c/zuhair-paper2.png",
+   "bg": "../../assets/w50c/zuhair-paper2-dark.png",
    "kb": "out",
    "lines": [
     [
