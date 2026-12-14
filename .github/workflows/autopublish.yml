@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 20
     env:
       MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'scheduled' }}
-      TRANSPORT: ${{ vars.TRANSPORT || 'composio' }}
+      TRANSPORT: ${{ vars.TRANSPORT || 'connect' }}
       AUTOPUBLISH_ENABLED: ${{ vars.AUTOPUBLISH_ENABLED || 'false' }}
       FORMATS: ${{ vars.FORMATS || 'STORY' }}
       DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode != 'publish') && 'true' || (vars.DRY_RUN || 'true') }}
@@ -40,6 +40,7 @@ jobs:
       REEL_MIN_DELAY_MINUTES: ${{ vars.REEL_MIN_DELAY_MINUTES || '0' }}
       GRACE_HOURS: '6'
       FB_PAGE_ID: ${{ vars.FB_PAGE_ID || '1440501585815009' }}
+      COMPOSIO_CONSUMER_KEY: ${{ secrets.COMPOSIO_CONSUMER_KEY }}
       COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
       COMPOSIO_IG_ACCOUNT: ${{ secrets.COMPOSIO_IG_ACCOUNT }}
       COMPOSIO_FB_ACCOUNT: ${{ secrets.COMPOSIO_FB_ACCOUNT }}

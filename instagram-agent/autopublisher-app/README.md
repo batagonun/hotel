@@ -19,11 +19,11 @@
 autopublisher/
   queue.py        قراءة ملفات الطابور (نفس صيغة JSON الحالية) وتحديد المستحق
   publisher.py    النشر مرة واحدة فقط، فيسبوك بعد إنستجرام، وتحديث status
-  transports.py   طرق الاتصال: composio (الأساسي) و graph (الاحتياطي) و mock (للاختبار)
+  transports.py   طرق الاتصال: connect (الأساسي) و composio و graph (الاحتياطي) و mock (للاختبار)
   alerts.py       ملخص التشغيل وتنبيه ntfy الاختياري عند المشاكل فقط
   http.py         طلبات HTTP بالمكتبة القياسية (لا تثبيت حزم)
 .github/workflows/autopublish.yml   الجدولة بتوقيت القاهرة
-tests/            25 اختبارًا بمحاكاة كاملة
+tests/            27 اختبارًا بمحاكاة كاملة
 docs/             نتائج الاختبار والتشغيل التجريبي على طابور 14 ديسمبر
 ```
 في مستودع hotel يوجد هذا المجلد في `instagram-agent/autopublisher-app/`، وملفا التشغيل في `.github/workflows/`.
@@ -50,8 +50,9 @@ TRANSPORT=mock AUTOPUBLISH_ENABLED=true python3 -m autopublisher --queue <مجل
 | REEL_MIN_DELAY_MINUTES | متغير | 15 في مرحلة التعويض، 0 بعد التحويل الكامل |
 | ACTIVE_FROM | متغير | أول يوم مسؤولية للبرنامج، مثل 2026-12-18T00:00 |
 | QUEUE_BRANCH | متغير | فرع ملفات الطابور (اليوم claude/instagram-posting-agent-4wq4od) |
-| TRANSPORT | متغير | composio أو graph |
-| COMPOSIO_API_KEY | سر | مفتاح Composio من لوحة التحكم |
+| TRANSPORT | متغير | connect (افتراضي) أو composio أو graph |
+| COMPOSIO_CONSUMER_KEY | سر | مفتاح Composio Connect (قسم AI Clients في لوحة Composio)، وهو نفس الاتصال المستخدم مع Claude اليوم |
+| COMPOSIO_API_KEY | سر (للطريق composio فقط) | مفتاح مشروع مطورين في Composio |
 | COMPOSIO_IG_ACCOUNT و COMPOSIO_FB_ACCOUNT | سر (اختياري) | البرنامج يكتشفهما تلقائيًا بالاسمين batagonun و batagonun-page |
 | META_PAGE_TOKEN و IG_USER_ID | سر | للمسار الاحتياطي graph فقط |
 | NTFY_TOPIC | سر | اختياري: اسم قناة ntfy عشوائي لإشعارات الموبايل |

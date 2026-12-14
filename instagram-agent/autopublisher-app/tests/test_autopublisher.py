@@ -208,6 +208,26 @@ class TestCli(Base):
             transports.ComposioTransport.list_accounts = orig
         self.assertEqual((t.ig_acc, t.fb_acc), ("ca_ig", "ca_fb"))
 
+    def test_connect_transport_parses_multi_execute_reply(self):
+        import json as _j
+        from autopublisher import transports
+        reply = {"successful": True, "data": {"results": [{"response": {"successful": True, "data": {
+            "data": [{"id": "1", "caption": "«جزاء سنمّار»... سطر"}], "paging": {}}}}]}}
+        t = transports.ConnectTransport({"COMPOSIO_CONSUMER_KEY": "x"})
+        t._session = "s"
+        t._rpc = lambda m, p: {"content": [{"type": "text", "text": _j.dumps(reply, ensure_ascii=False)}]}
+        self.assertEqual(t.recent_ig_captions(5), ["«جزاء سنمّار»... سطر"])
+
+    def test_connect_transport_reports_tool_failure(self):
+        import json as _j
+        from autopublisher import transports
+        reply = {"successful": True, "data": {"results": [{"response": {"successful": False, "error": "boom"}}]}}
+        t = transports.ConnectTransport({"COMPOSIO_CONSUMER_KEY": "x"})
+        t._session = "s"
+        t._rpc = lambda m, p: {"content": [{"type": "text", "text": _j.dumps(reply)}]}
+        with self.assertRaises(transports.PublishError):
+            t.recent_fb_texts(5)
+
     def test_kill_switch(self):
         env = dict(os.environ, TRANSPORT="mock", AUTOPUBLISH_ENABLED="false")
         r = subprocess.run([sys.executable, "-m", "autopublisher", "--queue", str(self.q),

@@ -1,7 +1,8 @@
 """طبقة النقل: الطريقة التي يصل بها البرنامج لإنستجرام وفيسبوك.
 
-ثلاث طرق بنفس الواجهة، ويُختار منها بمتغير TRANSPORT:
-  composio : نفس أدوات Composio التي يستخدمها الوكيل اليوم، لكن من سكربت عادي (الخيار الأول)
+أربع طرق بنفس الواجهة، ويُختار منها بمتغير TRANSPORT:
+  connect  : Composio Connect، نفس اتصال Claude والحسابات المربوطة اليوم (الخيار الأول)
+  composio : مشروع Composio للمطورين بمفتاح API (يحتاج ربط الحسابات فيه من جديد)
   graph    : واجهة Meta الرسمية مباشرة بمفتاح صفحة (البديل الاحتياطي)
   mock     : محاكاة للاختبار، لا تتصل بأي حساب
 """
@@ -105,8 +106,19 @@ class ComposioTransport:
             if "401" in err or "OAuth" in err or "expired" in err.lower():
                 raise AuthError(f"{slug}: {err[:300]}")
             raise PublishError(f"{slug}: {err[:300]}")
-        data = res.get("data") or {}
-        return data.get("data", data) if isinstance(data, dict) else {"value": data}
+        return self._unwrap(res.get("data"))
+
+    @staticmethod
+    def _unwrap(data) -> dict:
+        """يوحّد شكل الرد: قائمة المنشورات تكون دائمًا تحت المفتاح data."""
+        if isinstance(data, list):
+            return {"data": data}
+        if not isinstance(data, dict):
+            return {"value": data}
+        inner = data.get("data")
+        if isinstance(inner, dict):
+            return inner
+        return data
 
     @staticmethod
     def _items(data: dict) -> list[dict]:
@@ -171,6 +183,107 @@ class ComposioTransport:
     def set_fb_thumbnail(self, video_id, cover_url):
         # غلاف فيسبوك يحتاج رفع ملف؛ في Composio يتم عبر workbench. مؤجل للمرحلة 4 (غير حرج).
         return None
+
+
+# ---------------------------------------------------------------- Composio Connect (MCP)
+class ConnectTransport(ComposioTransport):
+    """نفس اتصال Claude بـ Composio اليوم (Composio Connect)، لكن من سكربت عادي.
+
+    الحسابات المربوطة للمالك موجودة في Composio Connect، فيُستدعى نفس الأداة التي يستخدمها
+    الوكيل (COMPOSIO_MULTI_EXECUTE_TOOL) بنفس أسماء الحسابات batagonun و batagonun-page.
+    السر: COMPOSIO_CONSUMER_KEY (مفتاح «AI Clients» من لوحة Composio).
+    ملاحظة: الاستدعاء من سكربت غير موثق رسميًا، ولذلك يسبقه اختبار القراءة فقط (وضع check).
+    """
+    name = "connect"
+
+    def __init__(self, env=os.environ):
+        self.key = env["COMPOSIO_CONSUMER_KEY"]
+        self.url = env.get("COMPOSIO_CONNECT_URL", "https://connect.composio.dev/mcp")
+        self.ig_acc = env.get("COMPOSIO_IG_ALIAS", "batagonun")
+        self.fb_acc = env.get("COMPOSIO_FB_ALIAS", "batagonun-page")
+        self.page_id = env.get("FB_PAGE_ID", "1440501585815009")
+        self.version = None
+        self.user_id = None
+        self._session: str | None = None
+        self._n = 0
+
+    def _post(self, payload: dict) -> tuple[dict | None, dict]:
+        import json as _json
+        import urllib.error
+        import urllib.request
+        hdrs = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+                "x-consumer-api-key": self.key}
+        if self._session:
+            hdrs["Mcp-Session-Id"] = self._session
+        req = urllib.request.Request(self.url, data=_json.dumps(payload).encode(), method="POST", headers=hdrs)
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                headers = {k.lower(): v for k, v in r.headers.items()}
+                body = r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            txt = e.read().decode("utf-8", "replace")
+            if e.code in (401, 403):
+                raise AuthError(f"Composio Connect رفض المفتاح: HTTP {e.code} {txt[:200]}") from None
+            raise PublishError(f"Composio Connect: HTTP {e.code} {txt[:200]}") from None
+        msg = None
+        if "text/event-stream" in headers.get("content-type", ""):
+            for line in body.splitlines():
+                if line.startswith("data:") and line[5:].strip():
+                    cand = _json.loads(line[5:].strip())
+                    if "id" in cand:
+                        msg = cand
+        elif body.strip():
+            msg = _json.loads(body)
+        return msg, headers
+
+    def _rpc(self, method: str, params: dict) -> dict:
+        self._n += 1
+        msg, _ = self._post({"jsonrpc": "2.0", "id": self._n, "method": method, "params": params})
+        if msg is None:
+            raise PublishError(f"لا رد من Composio Connect على {method}")
+        if "error" in msg:
+            raise PublishError(f"{method}: {str(msg['error'])[:300]}")
+        return msg.get("result", {})
+
+    def _ensure_session(self):
+        if self._session is not None:
+            return
+        self._n += 1
+        msg, headers = self._post({"jsonrpc": "2.0", "id": self._n, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {},
+            "clientInfo": {"name": "autopublisher", "version": "0.1"}}})
+        self._session = headers.get("mcp-session-id", "")
+        if msg and "error" in msg:
+            raise AuthError(f"تعذر بدء جلسة Composio Connect: {str(msg['error'])[:200]}")
+        self._post({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+    def _run(self, slug: str, args: dict, account: str | None) -> dict:
+        import json as _json
+        self._ensure_session()
+        item = {"tool_slug": slug, "arguments": args}
+        if account:
+            item["account"] = account
+        res = self._rpc("tools/call", {"name": "COMPOSIO_MULTI_EXECUTE_TOOL", "arguments": {
+            "tools": [item], "sync_response_to_workbench": False,
+            "thought": "Scheduled autopublisher run", "current_step": "AUTOPUBLISH"}})
+        text = "".join(c.get("text", "") for c in res.get("content", []) if c.get("type") == "text")
+        try:
+            outer = _json.loads(text)
+        except ValueError:
+            raise PublishError(f"{slug}: رد غير مفهوم {text[:200]}") from None
+        results = ((outer.get("data") or {}).get("results")) or []
+        if not results:
+            err = str(outer.get("error") or outer)[:300]
+            if "connect" in err.lower() and ("expired" in err.lower() or "auth" in err.lower()):
+                raise AuthError(f"{slug}: {err}")
+            raise PublishError(f"{slug}: {err}")
+        resp = results[0].get("response") or {}
+        if not resp.get("successful", False):
+            err = str(resp.get("error") or results[0].get("error") or resp)[:300]
+            if "401" in err or "OAuth" in err or "expired" in err.lower():
+                raise AuthError(f"{slug}: {err}")
+            raise PublishError(f"{slug}: {err}")
+        return self._unwrap(resp.get("data"))
 
 
 # ---------------------------------------------------------------- Graph API
@@ -287,7 +400,9 @@ class MockTransport:
 
 
 def make_transport(env=os.environ) -> Transport:
-    kind = env.get("TRANSPORT", "composio").lower()
+    kind = env.get("TRANSPORT", "connect").lower()
+    if kind == "connect":
+        return ConnectTransport(env)
     if kind == "composio":
         return ComposioTransport(env)
     if kind == "graph":
