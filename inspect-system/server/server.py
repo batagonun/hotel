@@ -133,6 +133,20 @@ def config_doc():
     return jread(os.path.join(DATA, "config.json"), {"rev": 0, "config": None})
 
 
+def transfer_fields(s):
+    """الإصدار 1.9: المفتاح العام للنقل لكل جهاز، والخاص لجلسة المشرف وحدها (لفتح ملفات الزيارة)."""
+    if not ((config_doc().get("config") or {}).get("transfer")):
+        return {}
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import receive
+    k = receive.load_keys(sys.modules[__name__], create=True)
+    out = {"transferPub": receive.public(k)}
+    if is_supervisor(s):
+        out["transferPriv"] = receive.private(k)
+    return out
+
+
 def is_supervisor(s):
     """كمبيوتر الإدارة، أو جلسة سجّل فيها مستخدم دوره «مشرف» في إعدادات الخادم."""
     if s.get("local"):
@@ -295,11 +309,11 @@ def api(body, ip, local):
 
     if action in ("rev", "poll"):
         c = config_doc()
-        return {"ok": True, "rev": c["rev"], "lastInsp": last_insp()}
+        return {"ok": True, "rev": c["rev"], "lastInsp": last_insp(), **transfer_fields(s)}
 
     if action == "getConfig":
         c = config_doc()
-        return {"ok": True, "rev": c["rev"], "config": c["config"]}
+        return {"ok": True, "rev": c["rev"], "config": c["config"], **transfer_fields(s)}
 
     if action == "saveConfig":
         if not is_supervisor(s):
@@ -510,6 +524,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/" or path.startswith("/app"):
             rel = path[len("/app"):].lstrip("/") if path.startswith("/app") else ""
             rel = rel or "index.html"
+            if os.path.basename(rel).lower() == "bundle.js":  # إعدادات ملف التطبيق ومفتاح الكود: لا تُعرض على الشبكة
+                return self.send(404, {"ok": False})
             full = os.path.normpath(os.path.join(APP_DIR, rel))
             if not full.startswith(os.path.normpath(APP_DIR)) or not os.path.isfile(full):
                 return self.send(404, {"ok": False})

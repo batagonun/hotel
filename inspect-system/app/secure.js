@@ -7,7 +7,9 @@
       ويشغّل البرنامج 6 ساعات (قابلة للضبط) من وقت إدخاله.
    2) ملف زيارة مشفّر يرسله المفتش للمشرف على واتساب، والمشرف يفتحه في
       تطبيقه ثم يحوّله لكمبيوتر المحطة، وهناك يفكه برنامج الاستلام.
-   المفاتيح تصل للهواتف مع الإعدادات عند الاتصال بواي فاي الإدارة مرة واحدة.
+   هاتف المفتش لا يتصل بكمبيوتر الإدارة إطلاقاً: الإعدادات ومفتاح الكود والمفتاح
+   العام للنقل داخل ملف التطبيق نفسه (bundle.js من server/prepare_apk.py).
+   المفتاح الخاص الذي يفك الملفات على كمبيوتر الإدارة وهاتف المشرف فقط.
    ============================================================ */
 const AC = {
   ACCEPT_BACK: 3,          // يُقبل الكود حتى 3 فترات (30-40 دقيقة) بعد إصداره
@@ -16,10 +18,12 @@ const AC = {
   FAIL_LOCK_MS: 15 * 60 * 1000,
   CLOCK_SLACK_MS: 5 * 60 * 1000, // رجوع الساعة أكثر من 5 دقائق يُعدّ ترجيعاً
 };
-const TR = () => S.transfer || null;                       // إعدادات النقل (تنتقل مع الإعدادات)
-const transferOn = () => !!(TR() && TR().key);
+const TR = () => S.transfer || null;                       // إعدادات الكود (تنتقل مع الإعدادات وفي ملف التطبيق)
+const transferOn = () => !!(TR() && TR().codeKey);         // مفعّل من إعدادات المشرف
+const canSeal = () => !!(S.transferPub && S.transferPub.n);   // المفتاح العام: يشفّر فقط
+const canOpen = () => !!(S.transferPriv && S.transferPriv.d); // المفتاح الخاص: هاتف المشرف وكمبيوتر الإدارة
 const codeHours = () => { const h = +((TR() || {}).hours); return h > 0 ? h : 6; };
-const codeModeFor = u => !!(u && u.role !== 'supervisor' && TR() && TR().codeMode && u.codeSecret);
+const codeModeFor = u => !!(u && u.role !== 'supervisor' && TR() && TR().codeMode && TR().codeKey);
 /* نسخة المفتش كاملة: مع كود التشغيل يرى كل الأماكن ويختار القوائم بنفسه */
 function accessFull() { return !!(TR() && TR().codeMode && me() && codeModeFor(me())); }
 const acS = () => (S.access = S.access || { sess: null, used: {}, fails: { n: 0, until: 0 }, maxSeen: 0 });
@@ -44,7 +48,7 @@ function verifyCode(us, raw) {
   const c = normPin(raw);
   if (!/^\d{6}$/.test(c)) return { err: 'كود التشغيل 6 أرقام' };
   const cur = Math.floor(Date.now() / ICRYPTO.STEP_MS); let step = null, u = null;
-  for (let s = cur + AC.ACCEPT_AHEAD; s >= cur - AC.ACCEPT_BACK && step === null; s--) for (const x of us) if (ICRYPTO.code(x.codeSecret, x.id, s) === c) { step = s; u = x; break; }
+  for (let s = cur + AC.ACCEPT_AHEAD; s >= cur - AC.ACCEPT_BACK && step === null; s--) for (const x of us) if (ICRYPTO.code(TR().codeKey, x.id, s) === c) { step = s; u = x; break; }
   if (step === null) {
     a.fails.n = (a.fails.n || 0) + 1;
     if (a.fails.n >= AC.MAX_FAILS) { a.fails = { n: 0, until: nowSafe() + AC.FAIL_LOCK_MS }; save(); return { err: `كود غير صحيح. أُوقف الإدخال حتى ${hm(a.fails.until)}.` }; }
@@ -113,7 +117,7 @@ function codeCard() {
   <button class="btn sm" data-act="mkcode">إصدار كود</button></div>
   ${live ? `<div style="font-size:34px;font-weight:800;letter-spacing:8px;text-align:center;margin:12px 0" dir="ltr">${k.code.slice(0, 3)} ${k.code.slice(3)}</div>
   <p class="mut" style="margin:0">لـ ${esc((S.users.find(u => u.id === k.uid) || {}).name)}: يُكتب قبل ${hm((k.step + AC.ACCEPT_BACK + 1) * ICRYPTO.STEP_MS)}، ويشغّل البرنامج ${codeHours()} ساعات من وقت كتابته.</p>
-  ${k.fresh ? '<p class="mut" style="color:var(--bad);margin:6px 0 0">هذا المفتش فُعّل له الكود الآن: يلزم أن يتصل هاتفه بواي فاي الإدارة مرة واحدة ليستلم مفتاحه قبل أن يعمل الكود.</p>' : ''}` : ''}</div>`;
+  ${S.bundleRev !== undefined && !(S.bundleUsers || []).includes(k.uid) && S.bundleUsers ? '<p class="mut" style="color:var(--bad);margin:6px 0 0">هذا المفتش ليس في ملف التطبيق الحالي: جهّز ملف التطبيق من جديد وأرسله له.</p>' : ''}` : ''}</div>`;
 }
 
 /* ===== الأحداث ===== */
@@ -141,21 +145,23 @@ document.addEventListener('click', async e => {
     e.stopImmediatePropagation();
     if (!isSup() || !transferOn()) return;
     const u = S.users.find(x => x.id === ($('#cu') || {}).value); if (!u) return;
-    let fresh = false;
-    if (!u.codeSecret) { u.codeSecret = ICRYPTO.newSecret(); fresh = true; await save(); }
     const step = Math.floor(Date.now() / ICRYPTO.STEP_MS);
-    V.code = { uid: u.id, step, code: ICRYPTO.code(u.codeSecret, u.id, step), fresh }; rerender();
+    V.code = { uid: u.id, step, code: ICRYPTO.code(TR().codeKey, u.id, step) }; rerender();
   } else if (a === 'tr_on') {
     e.stopImmediatePropagation();
     if (!isSup()) return;
-    if (!confirm('تفعيل النقل المشفّر وكود التشغيل للمفتشين؟\nبعد التفعيل يدخل المفتش بكود من المشرف بدل رمزه السري، ويلزم أن يتصل كل هاتف بواي فاي الإدارة مرة واحدة ليستلم المفاتيح.')) return;
-    S.transfer = Object.assign({ hours: 6 }, S.transfer || {}, { key: (TR() || {}).key || ICRYPTO.newKey(), codeMode: true });
-    S.users.forEach(u => { if (u.role !== 'supervisor' && !u.codeSecret) u.codeSecret = ICRYPTO.newSecret(); });
-    await save(); toast('تم التفعيل. اتصل بخادم الإدارة لرفع الإعدادات'); render();
+    if (!confirm('تفعيل النقل المشفّر وكود التشغيل للمفتشين؟\nبعد التفعيل يدخل المفتش بكود من المشرف بدل رمزه السري. ثم يُجهَّز ملف التطبيق على كمبيوتر الإدارة ويُرسل للمفتشين على واتساب.')) return;
+    S.transfer = Object.assign({ hours: 6 }, S.transfer || {}, { codeKey: (TR() || {}).codeKey || ICRYPTO.newKey(), codeMode: true });
+    await save(); toast('تم التفعيل. يُرفع للخادم مع المزامنة التالية'); render();
   } else if (a === 'tr_code') {
     e.stopImmediatePropagation();
     if (!isSup() || !transferOn()) return;
     S.transfer.codeMode = !S.transfer.codeMode; await save(); render();
+  } else if (a === 'tr_rekey') {
+    e.stopImmediatePropagation();
+    if (!isSup() || !transferOn()) return;
+    if (!confirm('إنشاء مفتاح كود جديد؟\nتتوقف أكواد ملف التطبيق الحالي عند المفتشين حتى يصلهم ملف تطبيق جديد يُجهَّز بعد هذا التغيير.')) return;
+    S.transfer.codeKey = ICRYPTO.newKey(); await save(); toast('تم. جهّز ملف التطبيق من جديد وأرسله للمفتشين'); render();
   } else if (a === 'tr_hours') {
     e.stopImmediatePropagation();
     if (!isSup() || !transferOn()) return;
@@ -165,12 +171,6 @@ document.addEventListener('click', async e => {
   }
 }, true);
 
-/* مستخدم جديد دوره مفتش: يُنشأ له مفتاح الكود عند الحفظ */
-document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-act="saveuser"]'); if (!t || !transferOn()) return;
-  setTimeout(async () => { let ch = false; S.users.forEach(u => { if (u.role !== 'supervisor' && !u.codeSecret) { u.codeSecret = ICRYPTO.newSecret(); ch = true; } }); if (ch) await save(); }, 300);
-});
-
 /* ===== الإعدادات: بطاقة النقل والكود للمشرف ===== */
 const _viewSettings19 = viewSettings;
 viewSettings = function () {
@@ -178,11 +178,13 @@ viewSettings = function () {
   const t = TR();
   const card = transferOn()
     ? `<div class="card"><h3>النقل المشفّر وكود التشغيل</h3>
-      <p class="mut" style="margin:0 0 8px">مفعّل. رقم مفتاح النقل: <b dir="ltr">${esc(ICRYPTO.keyId(ICRYPTO.unhex(t.key)))}</b> (يظهر نفسه في كمبيوتر المحطة).</p>
+      <p class="mut" style="margin:0 0 8px">مفعّل. ${canSeal() ? `رقم مفتاح النقل: <b dir="ltr">${esc(S.transferPub.kid || ICRYPTO.keyId(S.transferPub))}</b>.` : 'مفتاح النقل يُنشأ على كمبيوتر الإدارة مع المزامنة التالية.'}${canOpen() ? '' : ' فتح ملفات الزيارة على هذا الجهاز يحتاج اتصاله بخادم الإدارة مرة واحدة.'}</p>
+      <p class="mut" style="margin:0 0 8px">بعد أي تعديل في القوائم أو الأماكن أو المفتشين أو مدة الكود: جهّز ملف التطبيق من جديد على كمبيوتر الإدارة وأرسله للمفتشين.</p>
       <div class="row"><span class="sp">كود التشغيل للمفتشين: <b>${t.codeMode ? 'مفعّل' : 'موقوف'}</b></span><button class="btn sec sm" data-act="tr_code">${t.codeMode ? 'إيقاف' : 'تفعيل'}</button></div>
       <div class="row" style="margin-top:8px"><label class="sp">مدة الكود (ساعات)</label><input type="text" id="tr_h" inputmode="decimal" value="${esc(codeHours())}" style="width:80px"><button class="btn sec sm" data-act="tr_hours">حفظ</button></div>
-      <p class="mut" style="margin:6px 0 0">للتجربة يمكن ضبطها على 0.1 (6 دقائق) ثم إرجاعها إلى 6.</p></div>`
-    : `<div class="card"><h3>النقل المشفّر وكود التشغيل</h3><p class="mut" style="margin:0 0 8px">يرسل المفتش ملف الزيارة مشفّراً على واتساب، ويدخل بكود من 6 أرقام يصدره المشرف ويعمل 6 ساعات.</p>
+      <div class="row" style="margin-top:8px"><span class="sp mut">إن تسرّب ملف التطبيق لغير المفتشين</span><button class="btn sec sm" data-act="tr_rekey">مفتاح كود جديد</button></div>
+      <p class="mut" style="margin:6px 0 0">للتجربة يمكن ضبطها على 0.1 (6 دقائق) ثم إرجاعها إلى 6. المدة الجديدة تصل للمفتشين مع ملف التطبيق التالي.</p></div>`
+    : `<div class="card"><h3>النقل المشفّر وكود التشغيل</h3><p class="mut" style="margin:0 0 8px">يرسل المفتش ملف الزيارة مشفّراً على واتساب، ويدخل بكود من 6 أرقام يصدره المشرف ويعمل 6 ساعات. هاتف المفتش لا يتصل بالإدارة: كل ما يحتاجه داخل ملف التطبيق.</p>
       <button class="btn block" data-act="tr_on">تفعيل</button></div>`;
   return h.replace(/(<div class="card"><h3>نسخة احتياطية<\/h3>)/, card + '$1');
 };
@@ -205,11 +207,11 @@ DB.set = function (k, v) {
 /* ===== ملف الزيارة المشفّر ===== */
 const _share18 = shareInspections;
 shareInspections = async function (ids) {
-  if (!transferOn()) return _share18(ids);
+  if (!canSeal()) return _share18(ids);
   const arr = S.inspections.filter(i => ids.includes(i.id) && i.status === 'done');
   if (!arr.length) { toast('لا توجد تفتيشات مكتملة للمشاركة'); return; }
   const payload = { app: 'inspect', v: 1, exportedAt: Date.now(), by: me().name, inspections: arr.map(i => { const x = clone(i); delete x.synced; delete x.sharedAt; return x; }) };
-  let text; try { text = ICRYPTO.seal(TR().key, payload, { count: arr.length, exportedAt: payload.exportedAt }); } catch (e) { toast('تعذر تشفير الملف: ' + e.message); return; }
+  let text; try { text = ICRYPTO.seal(S.transferPub, payload, { count: arr.length, exportedAt: payload.exportedAt }); } catch (e) { toast('تعذر تشفير الملف: ' + e.message); return; }
   const name = ('زيارة_' + arr[0].header.place + '_' + arr[0].header.date + '_' + hm(Date.now()).replace(':', '') + '.json').replace(/[\\/:*?"<>|\s]+/g, '_');
   const file = new File([text], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -227,8 +229,8 @@ importFiles = async function (files) {
     let txt; try { txt = await f.text(); } catch (e) { bad++; continue; }
     let j = null; try { j = JSON.parse(txt); } catch (e) {}
     if (j && j.app === 'inspect-enc') {
-      if (!transferOn()) { why = 'هذا ملف مشفّر، وهذا الجهاز لم يستلم مفتاح النقل بعد'; bad++; continue; }
-      try { out.push(new File([JSON.stringify(ICRYPTO.open(TR().key, j))], f.name, { type: 'application/json' })); }
+      if (!canOpen()) { why = 'هذا ملف مشفّر، ويُفتح على كمبيوتر الإدارة أو على هاتف مشرف متصل بالإدارة'; bad++; continue; }
+      try { out.push(new File([JSON.stringify(ICRYPTO.open(S.transferPriv, j))], f.name, { type: 'application/json' })); }
       catch (e) { why = f.name + ': ' + e.message; bad++; }
     } else out.push(f);
   }
@@ -236,17 +238,17 @@ importFiles = async function (files) {
   else if (bad) toast(why || 'لم يُستورد أي ملف');
 };
 
-/* بطاقة الإرسال في رئيسية المفتش: واتساب أولاً، وواي فاي الإدارة طريق بديل */
+/* بطاقة الإرسال في رئيسية المفتش: الإرسال على واتساب */
 const _sendCard18 = sendCard;
 sendCard = function (mine) {
-  if (!transferOn()) return _sendCard18(mine);
+  if (!canSeal()) return _sendCard18(mine);
   const waiting = mine.filter(i => i.status === 'done' && !i.synced);
   if (!waiting.length) return '';
   const fresh = waiting.filter(i => !i.sharedAt);
   return `<div class="card" style="border:2px solid var(--pri)"><h3>تفتيشات جاهزة للإرسال (${fresh.length})</h3>
-  <p class="mut" style="margin:0 0 8px">يُحفظ ملف واحد مشفّر للزيارة، ترسله للمشرف على واتساب. وإن اتصلت بواي فاي الإدارة تُرفع تلقائياً أيضاً دون تكرار.</p>
+  <p class="mut" style="margin:0 0 8px">يُحفظ ملف واحد مشفّر للزيارة في التنزيلات، ترسله للمشرف على واتساب.</p>
   ${fresh.length ? `<button class="btn block" data-act="share" data-ids="${fresh.map(i => i.id).join(',')}">ملف الزيارة للمشرف (${fresh.length})</button>` : ''}
-  ${waiting.length > fresh.length ? `<div class="row" style="margin-top:8px"><span class="mut sp">أُرسل ملفها ولم تُرفع على الشبكة بعد: ${waiting.length - fresh.length}</span><button class="btn sec sm" data-act="share" data-ids="${waiting.filter(i => i.sharedAt).map(i => i.id).join(',')}">إعادة الإرسال</button></div>` : ''}</div>`;
+  ${waiting.length > fresh.length ? `<div class="row" style="margin-top:8px"><span class="mut sp">أُرسل ملفها من قبل: ${waiting.length - fresh.length}</span><button class="btn sec sm" data-act="share" data-ids="${waiting.filter(i => i.sharedAt).map(i => i.id).join(',')}">إعادة الإرسال</button></div>` : ''}</div>`;
 };
 const _inspHome18 = viewInspHome;
 viewInspHome = function () { const h = _inspHome18(); return accessFull() ? h.replace(/أماكن التفتيش المعيّنة لك/g, 'أماكن التفتيش') : h; };
@@ -254,3 +256,46 @@ viewInspHome = function () { const h = _inspHome18(); return accessFull() ? h.re
 /* ===== المؤقت: قفل البرنامج عند انتهاء المدة ===== */
 setInterval(() => { if (!S) return; tickClock(); if (V.view !== 'login' && needsLock() && !V.locked) render(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S && V.view !== 'login' && needsLock() && !V.locked) render(); });
+
+/* ===== ملف التطبيق: الإعدادات والمفاتيح دون اتصال بالإدارة ===== */
+function applyBundle() {
+  const B = window.INSPECT_BUNDLE; if (!B || !B.config || !S) return false;
+  const y = S.sync || {};
+  if (B.transferPub && !canSeal()) S.transferPub = B.transferPub;
+  if ((B.rev || 0) <= (S.bundleRev || 0) || (B.rev || 0) < (y.rev || 0) || y.dirty) return false;
+  /* رمز المشرف لا يأتي في الملف: يبقى ما على هاتف مشرف سبق ربطه بالخادم، أما الهاتف الجديد فلا يأخذ رموز البيانات الأولية */
+  const pins = {}; if ((y.rev || 0) > 0) (S.users || []).forEach(u => { if (u.pin) pins[u.id] = u.pin; });
+  const c = B.config;
+  ['lists', 'places', 'users', 'facilities'].forEach(k => { if (c[k]) S[k] = JSON.parse(JSON.stringify(c[k])); });
+  S.facDeleted = !!c.facDeleted; if (c.facility) S.settings.facility = c.facility; if (c.heroImg) S.settings.heroImg = c.heroImg;
+  S.users.forEach(u => { if (!u.pin && pins[u.id]) u.pin = pins[u.id]; });
+  if (c.transfer) S.transfer = c.transfer;
+  if (B.transferPub) S.transferPub = B.transferPub;
+  S.bundleRev = B.rev || 0; S.bundleUsers = S.users.map(u => u.id);
+  if (S.sync && S.sync.rev !== undefined) { S.sync.rev = Math.max(S.sync.rev || 0, S.bundleRev); S.sync.hash = cfgHash(); }
+  if (S.session && !S.users.some(u => u.id === S.session)) S.session = null;
+  return true;
+}
+const _migrate19 = migrate;
+migrate = function () { const r = _migrate19.apply(this, arguments); applyBundle(); return r; };
+
+/* المفتاح العام والخاص من خادم الإدارة (الخاص لجلسة المشرف فقط، ولا يدخل في الإعدادات المتزامنة) */
+const _api19 = api;
+api = async function () {
+  const j = await _api19.apply(this, arguments);
+  if (j && S) {
+    let ch = false;
+    if (j.transferPub && (!S.transferPub || S.transferPub.n !== j.transferPub.n)) { S.transferPub = j.transferPub; ch = true; }
+    if (j.transferPriv && (!S.transferPriv || S.transferPriv.d !== j.transferPriv.d)) { S.transferPriv = j.transferPriv; ch = true; }
+    if (ch) save();
+  }
+  return j;
+};
+
+/* هاتف المفتش لا يتصل بالإدارة: تختفي بطاقة الاتصال عنه، ويبقى لهاتف المشرف رابط صغير في شاشة الدخول */
+const _connCard19 = connCard;
+connCard = function () {
+  if (isPC() || !TR() || !TR().codeMode) return _connCard19();
+  if (me()) return isSup() ? _connCard19() : '';
+  return `<details class="card"><summary class="mut">ربط هاتف المشرف بخادم الإدارة</summary>${_connCard19().replace(/^<div class="card">/, '<div>')}</details>`;
+};

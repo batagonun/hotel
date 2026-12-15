@@ -9,7 +9,7 @@
   يُحفظ فيه ملف واتساب، أو يُضبط INSPECT_INBOX على مجلد التنزيلات نفسه.
 - الملف الذي يُستلم يُنقل إلى «استلام\\تم»، والمرفوض إلى «استلام\\مرفوض» مع سبب الرفض
   في السجل. أي ملف آخر في المجلد (ليس ملف زيارة) يُترك كما هو.
-- مفتاح النقل يُقرأ من إعدادات الخادم (بيانات\\config.json) التي يرفعها المشرف.
+- المفتاح الخاص للنقل في «بيانات\\مفتاح_النقل.json» على هذا الكمبيوتر، والتطبيق يحمل المفتاح العام فقط.
 - يعمل تلقائياً داخل الخادم كل 20 ثانية، ويمكن تشغيله يدوياً:
       python receive.py            (مرة واحدة)
       python receive.py --watch    (مراقبة مستمرة)
@@ -21,29 +21,107 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import shutil
 import sys
 import time
 
-TAG = b"inspect-enc/v1"
+TAG = b"inspect-enc/v2"
+KEYS_FILE = "مفتاح_النقل.json"  # في مجلد «بيانات» على كمبيوتر الإدارة، ولا يخرج منه إلا لهاتف المشرف
 
 
 class PackageError(Exception):
     pass
 
 
+# ---------------------------------------------------------------- المفاتيح (RSA، مكتبة Python القياسية)
+
+def _is_prime(n, rounds=40):
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % p == 0:
+            return n == p
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    for _ in range(rounds):
+        a = secrets.randbelow(n - 3) + 2
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = pow(x, 2, n)
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def _prime(bits):
+    while True:
+        c = secrets.randbits(bits) | (1 << (bits - 1)) | (1 << (bits - 2)) | 1
+        if _is_prime(c):
+            return c
+
+
+def new_keys(bits=2048):
+    e = 65537
+    while True:
+        p, q = _prime(bits // 2), _prime(bits // 2)
+        phi = (p - 1) * (q - 1)
+        if p != q and phi % e and (p * q).bit_length() == bits:
+            n = p * q
+            return {"n": format(n, "x"), "e": e, "d": format(pow(e, -1, phi), "x"), "createdAt": time.time()}
+
+
+def keys_path(srv):
+    return os.path.join(srv.DATA, KEYS_FILE)
+
+
+def load_keys(srv, create=False):
+    """مفتاح النقل: يُنشأ مرة واحدة على كمبيوتر الإدارة. تغييره يلزمه بناء تطبيق جديد."""
+    k = srv.jread(keys_path(srv))
+    if k or not create:
+        return k
+    with srv.LOCK:
+        k = srv.jread(keys_path(srv))
+        if not k:
+            k = new_keys()
+            srv.jwrite(keys_path(srv), k, pretty=True)
+            srv.log("transfer_keys_created", kid=key_id(k))
+    return k
+
+
+def public(k):
+    return {"n": k["n"], "e": k["e"], "kid": key_id(k)} if k else None
+
+
+def private(k):
+    return {"n": k["n"], "d": k["d"], "kid": key_id(k)} if k else None
+
+
 # ---------------------------------------------------------------- التشفير (مطابق لـ app/crypto.js)
+
+def _klen(n):
+    return (n.bit_length() + 7) // 8
+
+
+def key_id(k):
+    n = int(k["n"], 16)
+    return hashlib.sha256(b"kid" + n.to_bytes(_klen(n), "big")).hexdigest()[:8]
+
 
 def _sub_keys(key):
     return (hmac.new(key, b"enc", hashlib.sha256).digest(),
             hmac.new(key, b"mac", hashlib.sha256).digest())
 
 
-def key_id(key):
-    return hashlib.sha256(b"kid" + key).hexdigest()[:8]
-
-
 def _stream(enc_key, nonce, data):
+    if not data:
+        return b""
     base = hmac.new(enc_key, digestmod=hashlib.sha256)
     blocks = []
     for ctr in range((len(data) + 31) // 32):
@@ -51,43 +129,49 @@ def _stream(enc_key, nonce, data):
         h.update(nonce + ctr.to_bytes(8, "big"))
         blocks.append(h.digest())
     ks = b"".join(blocks)[:len(data)]
-    if not data:
-        return b""
     return (int.from_bytes(data, "big") ^ int.from_bytes(ks, "big")).to_bytes(len(data), "big")
 
 
-def _mac(mac_key, kid, nonce, ct):
-    return hmac.new(mac_key, TAG + kid.encode() + nonce + ct, hashlib.sha256).digest()
+def _mac(mac_key, kid, ek, nonce, ct):
+    return hmac.new(mac_key, TAG + kid.encode() + ek + nonce + ct, hashlib.sha256).digest()
 
 
-def seal(key_hex, obj, meta=None):
-    """تشفير كائن إلى نص ملف زيارة (للاختبارات ولأي أداة على الكمبيوتر)."""
-    key = bytes.fromhex(key_hex)
-    enc, mac = _sub_keys(key)
-    kid = key_id(key)
+def seal(pub, obj, meta=None):
+    """تشفير كائن إلى نص ملف زيارة بالمفتاح العام (للاختبارات ولأي أداة على الكمبيوتر)."""
+    n = int(pub["n"], 16)
+    k = _klen(n)
+    r = 0
+    while r < 2:
+        r = int.from_bytes(os.urandom(k), "big") % n
+    ek = pow(r, int(pub.get("e") or 65537), n).to_bytes(k, "big")
+    enc, mac = _sub_keys(hashlib.sha256(b"kem" + r.to_bytes(k, "big")).digest())
+    kid = key_id(pub)
     nonce = os.urandom(16)
     ct = _stream(enc, nonce, json.dumps(obj, ensure_ascii=False).encode("utf-8"))
     b = lambda x: base64.b64encode(x).decode()  # noqa: E731
-    return json.dumps({"app": "inspect-enc", "v": 1, "kid": kid, "n": b(nonce), "ct": b(ct),
-                       "mac": b(_mac(mac, kid, nonce, ct)), "meta": meta or {}})
+    return json.dumps({"app": "inspect-enc", "v": 2, "kid": kid, "ek": b(ek), "n": b(nonce), "ct": b(ct),
+                       "mac": b(_mac(mac, kid, ek, nonce, ct)), "meta": meta or {}})
 
 
-def open_package(key_hex, env):
+def open_package(priv, env):
     if isinstance(env, (str, bytes)):
         env = json.loads(env)
-    if not isinstance(env, dict) or env.get("app") != "inspect-enc" or env.get("v") != 1:
-        raise PackageError("ليس ملف زيارة مشفّراً")
-    key = bytes.fromhex(key_hex)
-    if env.get("kid") != key_id(key):
+    if not isinstance(env, dict) or env.get("app") != "inspect-enc" or env.get("v") != 2:
+        raise PackageError("ليس ملف زيارة مشفّراً بالإصدار 1.9")
+    if env.get("kid") != key_id(priv):
         raise PackageError("الملف مشفّر بمفتاح نقل مختلف عن مفتاح الإدارة")
-    enc, mac = _sub_keys(key)
+    n = int(priv["n"], 16)
+    k = _klen(n)
     try:
+        ek = base64.b64decode(env["ek"])
         nonce = base64.b64decode(env["n"])
         ct = base64.b64decode(env["ct"])
         tag = base64.b64decode(env["mac"])
+        r = pow(int.from_bytes(ek, "big"), int(priv["d"], 16), n)
     except Exception:  # noqa: BLE001
         raise PackageError("الملف تالف")
-    if not hmac.compare_digest(_mac(mac, env["kid"], nonce, ct), tag):
+    enc, mac = _sub_keys(hashlib.sha256(b"kem" + r.to_bytes(k, "big")).digest())
+    if not hmac.compare_digest(_mac(mac, env["kid"], ek, nonce, ct), tag):
         raise PackageError("الملف تالف أو عُدّل بعد إرساله")
     return json.loads(_stream(enc, nonce, ct).decode("utf-8"))
 
@@ -100,9 +184,6 @@ def valid_inspection(x):
             and isinstance(x.get("result"), dict) and x.get("status") == "done")
 
 
-def transfer_key(srv):
-    cfg = (srv.config_doc().get("config") or {})
-    return ((cfg.get("transfer") or {}).get("key") or "").strip()
 
 
 def default_inbox(srv):
@@ -163,9 +244,9 @@ def scan_once(srv, inbox=None):
         out["files"] += 1
         try:
             if key is None:
-                key = transfer_key(srv)
+                key = private(load_keys(srv)) or False
             if not key:
-                raise PackageError("لم يُفعَّل النقل المشفّر بعد: لا يوجد مفتاح نقل في إعدادات الخادم")
+                raise PackageError("لا يوجد مفتاح نقل على هذا الكمبيوتر بعد: فعّل النقل المشفّر من إعدادات المشرف")
             payload = open_package(key, env)
             items = payload.get("inspections") if isinstance(payload, dict) else None
             if payload.get("app") != "inspect" or not isinstance(items, list):

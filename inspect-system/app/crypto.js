@@ -5,8 +5,8 @@
      الخادم على http داخل الشبكة، وهناك لا تتاح Web Crypto في المتصفح.
    - نفس الخوارزمية في server/receive.py (مكتبة Python القياسية فقط)، فيفتح
      كمبيوتر المحطة الملف دون أي برامج إضافية.
-   الخوارزمية: HMAC-SHA256 في وضع العدّاد للتشفير، ثم HMAC-SHA256 للتحقق من
-   سلامة الملف (تشفير ثم توقيع)، بمفتاحين مشتقين من مفتاح النقل.
+   الخوارزمية: مفتاح جلسة عشوائي يُغلَّف بالمفتاح العام للإدارة (RSA-KEM)، ثم
+   HMAC-SHA256 في وضع العدّاد للتشفير، وHMAC-SHA256 للتحقق من سلامة الملف.
    ============================================================ */
 const ICRYPTO = (() => {
   const K = new Uint32Array([
@@ -85,10 +85,17 @@ const ICRYPTO = (() => {
   function concat(...parts) { const L = parts.reduce((n, p) => n + p.length, 0); const o = new Uint8Array(L); let k = 0; parts.forEach(p => { o.set(p, k); k += p.length; }); return o; }
   function eq(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; }
 
-  /* ===== التشفير ===== */
-  const TAG = utf8('inspect-enc/v1');
+  /* ===== التشفير بمفتاح عام (RSA-KEM) =====
+     ملف التطبيق والهواتف تحمل المفتاح العام فقط: تقدر تشفّر ولا تقدر تفك.
+     المفتاح الخاص على كمبيوتر الإدارة، ويستلمه هاتف المشرف من الخادم وحده. */
+  const TAG = utf8('inspect-enc/v2');
+  const bnHex = h => BigInt('0x' + (h || '0'));
+  function i2b(x, k) { const o = new Uint8Array(k); for (let i = k - 1; i >= 0; i--) { o[i] = Number(x & 0xffn); x >>= 8n; } return o; }
+  function b2i(b) { let x = 0n; for (const v of b) x = (x << 8n) | BigInt(v); return x; }
+  function modPow(b, e, m) { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+  const nLen = pub => (pub.n.replace(/^0+/, '').length + 1) >> 1;
+  const keyId = pub => hex(sha256(concat(utf8('kid'), unhex(pub.n.length % 2 ? '0' + pub.n : pub.n)))).slice(0, 8);
   const subKeys = key => ({ enc: hmac(key, utf8('enc')), mac: hmac(key, utf8('mac')) });
-  const keyId = key => hex(sha256(concat(utf8('kid'), key))).slice(0, 8);
   function xorStream(encKey, nonce, data) {
     const hk = hmacKey(encKey); const out = new Uint8Array(data.length); const blk = new Uint8Array(24); blk.set(nonce, 0);
     for (let off = 0, ctr = 0; off < data.length; off += 32, ctr++) {
@@ -100,24 +107,31 @@ const ICRYPTO = (() => {
     }
     return out;
   }
-  function macOf(macKey, kid, nonce, ct) { const hk = hmacKey(macKey); return hmacEnd(hk, hmacStart(hk).update(TAG).update(utf8(kid)).update(nonce).update(ct)); }
-  /* يعيد نص JSON لملف مشفّر من كائن */
-  function seal(keyHex, obj, meta) {
-    const key = unhex(keyHex); const sk = subKeys(key); const kid = keyId(key); const nonce = rand(16);
+  function macOf(macKey, kid, ek, nonce, ct) { const hk = hmacKey(macKey); return hmacEnd(hk, hmacStart(hk).update(TAG).update(utf8(kid)).update(ek).update(nonce).update(ct)); }
+  /* يعيد نص JSON لملف مشفّر من كائن، بالمفتاح العام pub = { n: hex, e: رقم } */
+  function seal(pub, obj, meta) {
+    const N = bnHex(pub.n), k = nLen(pub); let r;
+    do { r = b2i(rand(k)) % N; } while (r < 2n);
+    const ek = i2b(modPow(r, BigInt(pub.e || 65537), N), k);
+    const sk = subKeys(sha256(concat(utf8('kem'), i2b(r, k))));
+    const kid = keyId(pub); const nonce = rand(16);
     const ct = xorStream(sk.enc, nonce, utf8(JSON.stringify(obj)));
-    return JSON.stringify({ app: 'inspect-enc', v: 1, kid, n: b64(nonce), ct: b64(ct), mac: b64(macOf(sk.mac, kid, nonce, ct)), meta: meta || {} });
+    return JSON.stringify({ app: 'inspect-enc', v: 2, kid, ek: b64(ek), n: b64(nonce), ct: b64(ct), mac: b64(macOf(sk.mac, kid, ek, nonce, ct)), meta: meta || {} });
   }
-  /* يفك الملف ويتحقق منه، ويرمي خطأً واضحاً بالعربية عند أي مشكلة */
-  function open(keyHex, env) {
+  /* يفك الملف بالمفتاح الخاص priv = { n: hex, d: hex } ويتحقق منه */
+  function open(priv, env) {
     if (typeof env === 'string') env = JSON.parse(env);
-    if (!env || env.app !== 'inspect-enc' || env.v !== 1) throw new Error('ليس ملف زيارة مشفّراً');
-    const key = unhex(keyHex); if (env.kid !== keyId(key)) throw new Error('الملف مشفّر بمفتاح نقل مختلف عن مفتاح هذا الجهاز');
-    const sk = subKeys(key); const nonce = unb64(env.n); const ct = unb64(env.ct);
-    if (!eq(macOf(sk.mac, env.kid, nonce, ct), unb64(env.mac))) throw new Error('الملف تالف أو عُدّل بعد إرساله');
+    if (!env || env.app !== 'inspect-enc' || env.v !== 2) throw new Error('ليس ملف زيارة مشفّراً');
+    if (env.kid !== keyId(priv)) throw new Error('الملف مشفّر بمفتاح نقل مختلف عن مفتاح الإدارة');
+    const N = bnHex(priv.n), k = nLen(priv); const ek = unb64(env.ek);
+    const r = modPow(b2i(ek), bnHex(priv.d), N);
+    const sk = subKeys(sha256(concat(utf8('kem'), i2b(r, k))));
+    const nonce = unb64(env.n); const ct = unb64(env.ct);
+    if (!eq(macOf(sk.mac, env.kid, ek, nonce, ct), unb64(env.mac))) throw new Error('الملف تالف أو عُدّل بعد إرساله');
     return JSON.parse(td.decode(xorStream(sk.enc, nonce, ct)));
   }
 
-  /* ===== كود التشغيل: 6 أرقام من المفتاح السري للمفتش ورقم الفترة (كل 10 دقائق) ===== */
+  /* ===== كود التشغيل: 6 أرقام من مفتاح الكود ورقم المفتش ورقم الفترة (كل 10 دقائق) ===== */
   const STEP_MS = 10 * 60 * 1000;
   function code(secretHex, userId, step) {
     const d = hmac(unhex(secretHex), utf8(String(userId) + '|' + step));
@@ -126,6 +140,6 @@ const ICRYPTO = (() => {
     return String(bin % 1000000).padStart(6, '0');
   }
 
-  return { sha256, hmac, hex, unhex, utf8, b64, unb64, rand, seal, open, keyId, code, STEP_MS, newKey: () => hex(rand(32)), newSecret: () => hex(rand(20)) };
+  return { sha256, hmac, hex, unhex, utf8, b64, unb64, rand, seal, open, keyId, code, STEP_MS, newKey: () => hex(rand(32)) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ICRYPTO;
