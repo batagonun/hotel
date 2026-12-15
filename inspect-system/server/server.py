@@ -545,6 +545,13 @@ def main():
     for p in (DATA, INSP_DIR, CLUBS):
         os.makedirs(p, exist_ok=True)
     srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    # الإصدار 1.9: استلام ملفات الزيارة المشفّرة الواصلة على واتساب (مجلد «استلام») كل 20 ثانية
+    if os.environ.get("INSPECT_NO_RECEIVE") != "1":
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import receive
+        threading.Thread(target=receive.watch, args=(sys.modules[__name__],), daemon=True).start()
+        print("مجلد استلام ملفات واتساب: %s" % receive.default_inbox(sys.modules[__name__]))
     print("خادم التفتيش يعمل.")
     print("لوحة المشرف:  http://127.0.0.1:%d/admin" % PORT)
     for ip in local_ips():
