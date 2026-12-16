@@ -8,7 +8,8 @@
 - المفتاح العام للنقل فقط، فيشفّر الهاتف ملف الزيارة ولا يستطيع فك أي ملف.
 
 التشغيل:  python prepare_apk.py   ثم ابنِ التطبيق كالمعتاد.
-عند تعديل القوائم أو الأماكن أو إضافة مفتش يُعاد التجهيز والبناء وإرسال التطبيق.
+عند تعديل القوائم أو الأماكن يُعاد التجهيز والبناء وإرسال التطبيق.
+الإصدار 2.0: المفتشون خمس خانات ثابتة داخل الملف، فتكليف شخص آخر بخانة لا يحتاج ملفاً جديداً.
 لا يُرفع bundle.js إلى GitHub ولا يُرسل منفصلاً، فهو جزء من ملف التطبيق فقط.
 """
 import json
@@ -27,6 +28,7 @@ def build(srv, out_path):
     tr = cfg.get("transfer") or {}
     if not tr.get("codeKey"):
         raise SystemExit("لم يُفعَّل «النقل المشفّر وكود التشغيل» بعد. فعّله من إعدادات المشرف ثم أعد التشغيل.")
+    import slots
     keys = receive.load_keys(srv, create=True)
     users = []
     for u in cfg.get("users") or []:
@@ -41,6 +43,7 @@ def build(srv, out_path):
                    if k in cfg},
         "transferPub": receive.public(keys),
     }
+    slots.ensure_slots(users)  # الإصدار 2.0: الخانات الخمس دائماً في ملف التطبيق
     bundle["config"]["users"] = users
     with open(out_path, "w", encoding="utf-8") as f:
         f.write("/* يُنشأ آلياً بـ server/prepare_apk.py: لا تعدّله ولا ترفعه إلى GitHub */\n")
@@ -55,9 +58,10 @@ def main():
     out = os.path.join(srv.APP_DIR, "bundle.js")
     b = build(srv, out)
     c = b["config"]
-    ins = [u["name"] for u in c["users"] if u.get("role") != "supervisor"]
+    ins = [u["name"] + (" · " + u["assignee"] if u.get("assignee") else "") for u in c["users"] if u.get("role") != "supervisor"]
     print("تم:", out)
     print(f"إصدار الإعدادات {b['rev']} · قوائم {len(c.get('lists') or [])} · أماكن {len(c.get('places') or [])} · مفتشون {len(ins)}")
+    print("المفتشون:", "، ".join(ins))
     print("رقم مفتاح النقل:", b["transferPub"]["kid"])
 
 

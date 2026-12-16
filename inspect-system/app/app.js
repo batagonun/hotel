@@ -152,7 +152,7 @@ function startInspection(placeId) {
   const p = S.places.find(x => x.id === placeId); const l = S.lists.find(x => x.id === p.listId);
   const t = nowParts();
   const insp = { id: uid('N'), listId: l.id, snap: clone(l), status: 'draft', synced: false, inspectorId: S.session,
-    header: { facility: S.settings.facility, place: p.name, dept: p.dept, staff: p.staff, shifts: p.shifts, responsible: p.responsible, inspector: me().name, date: t.date, time: t.time },
+    header: { facility: S.settings.facility, place: p.name, dept: p.dept, staff: p.staff, shifts: p.shifts, responsible: p.responsible, ...whoFields(), date: t.date, time: t.time },
     answers: {}, esc: {}, sig: {}, startedAt: Date.now() };
   S.inspections.push(insp); save(); V.cur = insp.id; V.view = 'insp'; render();
 }

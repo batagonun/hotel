@@ -59,9 +59,11 @@ function verifyCode(us, raw) {
   let exp;
   if (used && step === used.step) { exp = used.exp; if (nowSafe() >= exp) return { err: 'انتهت مدة هذا الكود. اطلب كوداً جديداً من المشرف.' }; }
   else exp = nowSafe() + codeHours() * 3600 * 1000;
+  /* إعادة الدخول بالكود نفسه تُبقي الاسم المكتوب؛ الكود الجديد يطلب الاسم من جديد (الإصدار 2.0) */
+  const keep = a.sess && a.sess.uid === u.id && a.sess.step === step ? a.sess.person || '' : '';
   a.used[u.id] = { step, exp };
   a.fails = { n: 0, until: 0 };
-  a.sess = { id: u.id.slice(-4) + '-' + step, uid: u.id, step, at: nowSafe(), exp };
+  a.sess = { id: u.id.slice(-4) + '-' + step, uid: u.id, step, at: nowSafe(), exp, person: keep };
   return { ok: true, user: u };
 }
 function needsLock() {
@@ -81,9 +83,10 @@ viewLogin = function () {
 function viewLock() {
   const u = me(); const s = acS().sess; const expired = s && s.uid === u.id;
   const drafts = S.inspections.filter(i => i.inspectorId === u.id && i.status === 'draft').length;
-  return `<div class="wrap" style="padding-top:10vh"><div class="card">
+  return `<div class="wrap gate"><div class="card gatecard">
+  <div class="gateicon" aria-hidden="true">${typeof ICON === 'function' ? ICON('key') : ''}</div>
   <h2 style="font-size:20px">${expired ? 'انتهت مدة كود التشغيل' : 'كود التشغيل'}</h2>
-  <p class="mut">${esc(u.name)}: اطلب كوداً جديداً من المشرف واكتبه هنا.${drafts ? ` التفتيش الجاري محفوظ على الهاتف (${drafts} قائمة)، ويكمل من حيث توقفت.` : ''}</p>
+  <p class="mut">${esc(INSPECTORS.display(u))}${acS().person ? ' (' + esc(acS().person) + ')' : ''}: اطلب كوداً جديداً من المشرف واكتبه هنا.${drafts ? ` التفتيش الجاري محفوظ على الهاتف (${drafts} قائمة)، ويكمل من حيث توقفت.` : ''}</p>
   ${clockBack() ? '<p style="color:var(--bad)">ساعة الهاتف رجعت إلى وقت أقدم مما سجّله البرنامج. اضبط التاريخ والوقت على «تلقائي».</p>' : ''}
   <label class="f">كود التشغيل</label><input type="password" id="uc" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000000">
   <button class="btn block" style="margin-top:14px" data-act="unlock">متابعة</button>
@@ -100,7 +103,7 @@ render = function () {
   if (V.view === 'home' && me()) {
     const w = app().querySelector('.wrap'); if (!w) return;
     if (isSup() && transferOn()) w.insertAdjacentHTML('afterbegin', codeCard());
-    else if (codeModeFor(me()) && acS().sess) w.insertAdjacentHTML('afterbegin', `<div class="card" style="padding:10px 14px"><span class="mut">كود التشغيل صالح حتى ${hm(acS().sess.exp)}</span></div>`);
+    else if (codeModeFor(me()) && acS().sess) w.insertAdjacentHTML('afterbegin', `<div class="card sesschip"><span class="dot"></span><span class="sp"><b>${esc(acS().sess.person || '')}</b> · ${esc(INSPECTORS.label(me().slot || ''))}</span><span class="mut">الكود صالح حتى ${hm(acS().sess.exp)}</span></div>`);
   }
   if (V.view === 'inspections' && isSup() && transferOn()) {
     app().querySelectorAll('[data-act="delids"]').forEach(b => b.insertAdjacentHTML('beforebegin', `<button class="btn sm sec" data-act="share" data-ids="${esc(b.dataset.ids)}">إرسال للمحطة</button>`));
@@ -193,7 +196,7 @@ viewSettings = function () {
 const _dbSet19 = DB.set;
 DB.set = function (k, v) {
   if (k === 'state' && S && S.session && S.access && S.access.sess && S.access.sess.uid === S.session && codeModeFor(me())) {
-    const s = S.access.sess; const tag = { id: s.id, at: s.at, exp: s.exp };
+    const s = S.access.sess; const tag = { id: s.id, at: s.at, exp: s.exp, ...(s.person ? { person: s.person } : {}), ...(me().slot ? { slot: me().slot } : {}) };
     S.inspections.forEach(i => {
       if (i.inspectorId !== S.session) return;
       if (i.status !== 'draft' && !(i.status === 'done' && (i.finishedAt || 0) >= s.at)) return;
@@ -210,7 +213,7 @@ shareInspections = async function (ids) {
   if (!canSeal()) return _share18(ids);
   const arr = S.inspections.filter(i => ids.includes(i.id) && i.status === 'done');
   if (!arr.length) { toast('لا توجد تفتيشات مكتملة للمشاركة'); return; }
-  const payload = { app: 'inspect', v: 1, exportedAt: Date.now(), by: me().name, inspections: arr.map(i => { const x = clone(i); delete x.synced; delete x.sharedAt; return x; }) };
+  const payload = { app: 'inspect', v: 1, exportedAt: Date.now(), by: whoFields().inspector, inspections: arr.map(i => { const x = clone(i); delete x.synced; delete x.sharedAt; return x; }) };
   let text; try { text = ICRYPTO.seal(S.transferPub, payload, { count: arr.length, exportedAt: payload.exportedAt }); } catch (e) { toast('تعذر تشفير الملف: ' + e.message); return; }
   const name = ('زيارة_' + arr[0].header.place + '_' + arr[0].header.date + '_' + hm(Date.now()).replace(':', '') + '.json').replace(/[\\/:*?"<>|\s]+/g, '_');
   const file = new File([text], name, { type: 'application/json' });
@@ -277,7 +280,10 @@ function applyBundle() {
   return true;
 }
 const _migrate19 = migrate;
-migrate = function () { const r = _migrate19.apply(this, arguments); applyBundle(); return r; };
+migrate = function () { const r = _migrate19.apply(this, arguments); applyBundle(); INSPECTORS.ensureSlots(S.users); return r; };
+/* الإعدادات القادمة من الخادم: تبقى الخانات الخمس كاملة (الإصدار 2.0) */
+const _applyConfig20 = applyConfig;
+applyConfig = async function (c) { await _applyConfig20(c); INSPECTORS.ensureSlots(S.users); };
 
 /* المفتاح العام والخاص من خادم الإدارة (الخاص لجلسة المشرف فقط، ولا يدخل في الإعدادات المتزامنة) */
 const _api19 = api;
@@ -298,4 +304,83 @@ connCard = function () {
   if (isPC() || !TR() || !TR().codeMode) return _connCard19();
   if (me()) return isSup() ? _connCard19() : '';
   return `<details class="card"><summary class="mut">ربط هاتف المشرف بخادم الإدارة</summary>${_connCard19().replace(/^<div class="card">/, '<div>')}</details>`;
+};
+
+/* ============================================================
+   الإصدار 2.0: خمسة مفتشين مرقّمين، والمفتش يكتب اسمه بعد الكود
+   ============================================================ */
+function needsName() {
+  const u = me(); if (!codeModeFor(u)) return false;
+  const s = acS().sess; return !!(s && s.uid === u.id && !needsLock() && !s.person);
+}
+function viewWhoAmI() {
+  const u = me(); const last = acS().person || '';
+  return `<div class="wrap gate"><div class="card gatecard">
+  <div class="gateicon" aria-hidden="true">${typeof ICON === 'function' ? ICON('user') : ''}</div>
+  <h2>أنت الآن ${esc(INSPECTORS.label(u.slot || ''))}</h2>
+  <p class="mut">اكتب اسمك الكامل. يظهر في كل تفتيش تجريه بهذا الكود وفي تقرير المشرف.</p>
+  <label class="f">الاسم الكامل</label><input type="text" id="pn" autocomplete="name" maxlength="40" value="${esc(last)}" placeholder="مثال: محمد أحمد علي">
+  <button class="btn block" style="margin-top:14px" data-act="setname">ابدأ العمل</button>
+  <p class="mut" style="margin:10px 0 0">الكود صالح حتى ${hm(acS().sess.exp)}.</p>
+  <button class="btn ghost block" style="margin-top:6px" data-act="logout">خروج</button></div></div>`;
+}
+const _render20 = render;
+render = function () {
+  if (S && V.view !== 'login' && needsName()) { tickClock(); app().innerHTML = viewWhoAmI(); window.scrollTo(0, 0); V.locked = true; const p = $('#pn'); if (p && !p.value) p.focus(); return; }
+  _render20();
+};
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'pn') { const b = $('[data-act="setname"]'); if (b) b.click(); } });
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act;
+  if (a === 'setname') {
+    e.stopImmediatePropagation();
+    const n = INSPECTORS.cleanName(($('#pn') || {}).value);
+    if (!n) return toast('اكتب اسمك الكامل (حرفان على الأقل)');
+    const s = acS().sess; if (!s) return render();
+    s.person = n; acS().person = n;
+    /* التفتيش الجاري لهذه الخانة يأخذ الاسم إن لم يكن له اسم بعد */
+    S.inspections.forEach(i => { if (i.inspectorId === S.session && i.status === 'draft' && !i.header.person) { i.header.person = n; i.header.slot = me().slot; i.header.inspector = INSPECTORS.signature(n, me()); } });
+    await save(); toast(`أهلاً ${n}. البرنامج يعمل حتى ${hm(s.exp)}`); V.view = 'home'; render();
+  } else if (a === 'mkcode2') {
+    e.stopImmediatePropagation();
+    if (!isSup() || !transferOn()) return;
+    const u = S.users.find(x => x.id === ($('#cu') || {}).value); if (!u) return;
+    const nm = INSPECTORS.cleanName(($('#cn') || {}).value);
+    if (u.slot && nm && nm !== u.assignee) { u.assignee = nm; }
+    const step = Math.floor(Date.now() / ICRYPTO.STEP_MS);
+    V.code = { uid: u.id, step, code: ICRYPTO.code(TR().codeKey, u.id, step) };
+    S.codeLog = [{ uid: u.id, slot: u.slot || 0, name: u.assignee || '', at: Date.now() }, ...(S.codeLog || [])].slice(0, 30);
+    await save(); rerender();
+  } else if (a === 'cupick') {
+    e.stopImmediatePropagation(); V.code = null; V.cuSel = t.dataset.id; rerender();
+  } else if (a === 'assignmsg') {
+    e.stopImmediatePropagation();
+    const u = S.users.find(x => x.id === t.dataset.id); if (!u) return;
+    const msg = INSPECTORS.assignMessage(u.slot, u.assignee || INSPECTORS.cleanName(($('#cn') || {}).value), codeHours());
+    if (navigator.share && !window.AndroidBridge) { try { await navigator.share({ text: msg }); return; } catch (er) { if (er && er.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(msg); toast('نُسخت رسالة التكليف: الصقها في واتساب مع ملف التطبيق'); return; } catch (er) {}
+    V.msgShow = msg; rerender();
+  }
+}, true);
+document.addEventListener('change', e => { if (e.target && e.target.id === 'cu') { V.cuSel = e.target.value; V.code = null; rerender(); } });
+
+/* بطاقة المشرف الجديدة: اختيار خانة المفتش، واسم المكلَّف، والكود، ورسالة التكليف */
+codeCard = function () {
+  const ins = [...INSPECTORS.slots(S.users), ...S.users.filter(u => u.role !== 'supervisor' && !u.slot)]; if (!ins.length || !TR().codeMode) return '';
+  const k = V.code && ins.some(u => u.id === V.code.uid) ? V.code : null;
+  const selId = (k && k.uid) || (ins.some(u => u.id === V.cuSel) ? V.cuSel : ins[0].id); const sel = ins.find(u => u.id === selId);
+  const live = k && Math.floor(Date.now() / ICRYPTO.STEP_MS) <= k.step + AC.ACCEPT_BACK;
+  const log = (S.codeLog || []).slice(0, 5);
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'الآن' : m < 60 ? `منذ ${m} د` : m < 1440 ? `منذ ${Math.round(m / 60)} س` : new Date(t).toISOString().slice(0, 10); };
+  return `<div class="card codecard"><div class="cardhead"><span class="cardicon">${typeof ICON === 'function' ? ICON('key') : ''}</span><div class="sp"><h3>تكليف مفتش وكود التشغيل</h3><div class="mut">اختر رقم المفتش واكتب اسم المكلَّف، ثم أبلغه بالكود شفهياً.</div></div></div>
+  <div class="slotpick">${ins.map(u => `<button class="slot ${u.id === selId ? 'on' : ''}" data-act="cupick" data-id="${u.id}"><b>${u.slot || '•'}</b><span>${esc(u.assignee || (u.slot ? 'غير مكلَّف' : u.name))}</span></button>`).join('')}</div>
+  <select id="cu" class="srhide" aria-label="رقم المفتش">${ins.map(u => `<option value="${u.id}" ${u.id === selId ? 'selected' : ''}>${esc(INSPECTORS.display(u))}</option>`).join('')}</select>
+  <label class="f" style="margin-top:10px">اسم المفتش المكلَّف بـ${esc(sel.slot ? INSPECTORS.label(sel.slot) : sel.name)} (اختياري)</label>
+  <input type="text" id="cn" maxlength="40" value="${esc(sel.assignee || '')}" placeholder="يكتب المفتش اسمه بنفسه أيضاً عند الدخول">
+  <div class="row" style="margin-top:10px"><button class="btn sp" data-act="mkcode2">إصدار كود التشغيل</button><button class="btn sec" data-act="assignmsg" data-id="${sel.id}">رسالة التكليف</button></div>
+  ${V.msgShow ? `<textarea readonly style="margin-top:8px;min-height:130px" onclick="this.select()">${esc(V.msgShow)}</textarea><p class="mut" style="margin:4px 0 0">انسخ الرسالة وأرسلها مع ملف التطبيق على واتساب.</p>` : ''}
+  ${live ? `<div class="bigcode" dir="ltr">${k.code.slice(0, 3)} ${k.code.slice(3)}</div>
+  <p class="mut" style="margin:0;text-align:center">لـ${esc(INSPECTORS.display(S.users.find(u => u.id === k.uid)))}: يُكتب قبل ${hm((k.step + AC.ACCEPT_BACK + 1) * ICRYPTO.STEP_MS)}، ويشغّل البرنامج ${codeHours()} ساعات من وقت كتابته. أبلغه به شفهياً، ولا ترسله في رسالة.</p>
+  ${S.bundleRev !== undefined && !(S.bundleUsers || []).includes(k.uid) && S.bundleUsers ? '<p class="mut" style="color:var(--bad);margin:6px 0 0">هذا المفتش ليس في ملف التطبيق الحالي: جهّز ملف التطبيق من جديد وأرسله له.</p>' : ''}` : ''}
+  ${log.length ? `<details class="mini" style="margin-top:10px"><summary class="mut">آخر التكليفات (${log.length})</summary>${log.map(x => `<div class="row mut" style="padding:3px 0"><span class="sp">${esc(x.slot ? INSPECTORS.label(x.slot) : '')}${x.name ? ' · ' + esc(x.name) : ''}</span><span>${ago(x.at)}</span></div>`).join('')}</details>` : ''}</div>`;
 };

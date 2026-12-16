@@ -167,7 +167,7 @@ function startBatch(placeId, listIds) {
   listIds.forEach(lid => {
     const l = S.lists.find(x => x.id === lid); if (!l) return;
     const insp = { id: uid('N'), batchId, listId: lid, placeId: p.id, snap: clone(l), fac: clone(fac), status: 'draft', synced: false, inspectorId: S.session,
-      header: { facility: fac.name || S.settings.facility, place: p.name, dept: p.dept, staff: p.staff, shifts: p.shifts, responsible: p.responsible, inspector: me().name, date: t.date, time: t.time },
+      header: { facility: fac.name || S.settings.facility, place: p.name, dept: p.dept, staff: p.staff, shifts: p.shifts, responsible: p.responsible, ...whoFields(), date: t.date, time: t.time },
       answers: {}, esc: {}, sig: {}, startedAt: Date.now() };
     S.inspections.push(insp); ids.push(insp.id);
   });
@@ -383,9 +383,9 @@ function viewPlaces() {
    <label class="f" style="margin-top:8px">المسؤول عن المكان</label>${inp('ep', ed, 'responsible')}
    <h3 style="margin-top:12px">قوائم التحقق المرتبطة</h3>${S.lists.map(l => `<label class="row" style="gap:8px;padding:4px 0"><input type="checkbox" data-ms="listIds" data-tgt="ep" data-val="${l.id}" ${ed.listIds.includes(l.id) ? 'checked' : ''}> <span>${esc(l.title)}</span></label>`).join('')}
    <button class="btn sec sm" style="margin-top:6px" data-act="suggest">اقتراح القوائم حسب نوع المرفق</button>
-   <h3 style="margin-top:12px">المفتشون المسؤولون</h3>${S.users.map(u => `<label class="row" style="gap:8px;padding:4px 0"><input type="checkbox" data-ms="inspectorIds" data-tgt="ep" data-val="${u.id}" ${ed.inspectorIds.includes(u.id) ? 'checked' : ''}> <span>${esc(u.name)}</span></label>`).join('')}
+   <h3 style="margin-top:12px">المفتشون المسؤولون</h3>${S.users.map(u => `<label class="row" style="gap:8px;padding:4px 0"><input type="checkbox" data-ms="inspectorIds" data-tgt="ep" data-val="${u.id}" ${ed.inspectorIds.includes(u.id) ? 'checked' : ''}> <span>${esc(INSPECTORS.display(u))}</span></label>`).join('')}
    <div class="row" style="margin-top:12px"><button class="btn sp" data-act="saveunit">حفظ</button><button class="btn sec" data-act="cancelunit">إلغاء</button></div></div>` : ''}
-  ${S.facilities.map(fc => { const ps = S.places.filter(p => p.facilityId === fc.id); return `<div class="card" style="margin-top:12px"><h3>${esc(fc.name || 'منشأة بلا اسم')}</h3>${ps.length ? ps.map(p => `<div class="listrow" style="flex-wrap:wrap"><div class="sp" style="min-width:55%"><b>${esc(p.name)}</b><div class="mut">القوائم: ${p.listIds.map(listTitle).filter(Boolean).map(esc).join('، ') || 'لا توجد'}</div><div class="mut">المفتشون: ${p.inspectorIds.map(id => (S.users.find(u => u.id === id) || {}).name).filter(Boolean).map(esc).join('، ') || 'الجميع'}</div></div>
+  ${S.facilities.map(fc => { const ps = S.places.filter(p => p.facilityId === fc.id); return `<div class="card" style="margin-top:12px"><h3>${esc(fc.name || 'منشأة بلا اسم')}</h3>${ps.length ? ps.map(p => `<div class="listrow" style="flex-wrap:wrap"><div class="sp" style="min-width:55%"><b>${esc(p.name)}</b><div class="mut">القوائم: ${p.listIds.map(listTitle).filter(Boolean).map(esc).join('، ') || 'لا توجد'}</div><div class="mut">المفتشون: ${p.inspectorIds.map(id => INSPECTORS.display(S.users.find(u => u.id === id))).filter(Boolean).map(esc).join('، ') || 'الجميع'}</div></div>
    <div class="row"><button class="btn sm" data-act="editunit" data-id="${p.id}">تعديل</button><button class="btn bad sm" data-act="delunit" data-id="${p.id}">حذف</button></div></div>`).join('') : '<p class="mut">لا توجد أماكن تفتيش لهذه المنشأة.</p>'}</div>`; }).join('')}</div>`;
 }
 

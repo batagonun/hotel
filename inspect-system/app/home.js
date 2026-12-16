@@ -40,7 +40,7 @@ function guessSector(l) {
 const sectorOf = l => (l && SECTORS[l.sector] ? l.sector : guessSector(l || {}));
 const shortTitle = l => String((l && l.title) || '').replace(/^قائمة التحقق\s*(ل?قسم\s+|لل(?=\S)|ل(?=\S))?/, (m, g) => g && /^لل/.test(g) ? 'ال' : '').trim() || ((l && l.title) || '');
 const autoName = id => { const l = S.lists.find(x => x.id === id); return l ? shortTitle(l).replace(/\s*\([A-Za-z ]+\)\s*$/, '') : ''; };
-const namesOf = ids => (ids || []).map(id => (S.users.find(u => u.id === id) || {}).name).filter(Boolean);
+const namesOf = ids => (ids || []).map(id => INSPECTORS.display(S.users.find(u => u.id === id))).filter(Boolean);
 const placeLabel = b => { const ps = [...new Set(b.map(i => i.header.place))]; return ps.length > 1 ? ps.join('، ') : ps[0]; };
 
 /* ===== صورة الواجهة: رسم فندقي أصلي، أو صورة يرفعها المشرف ===== */
@@ -152,7 +152,7 @@ function startOne(placeId, listId) {
   const fac = facOf(p.facilityId); const visit = visitFor(p.facilityId); const t = nowParts();
   const batchId = visit.length && !visit.some(i => i.placeId === placeId && i.listId === listId) ? (visit[0].batchId || visit[0].id) : uid('B');
   const insp = { id: uid('N'), batchId, listId, placeId, snap: clone(l), fac: clone(fac), status: 'draft', synced: false, inspectorId: S.session,
-    header: { facility: fac.name || S.settings.facility, place: p.name, dept: p.dept, staff: p.staff, shifts: p.shifts, responsible: p.responsible, inspector: me().name, date: t.date, time: t.time },
+    header: { facility: fac.name || S.settings.facility, place: p.name, dept: p.dept, staff: p.staff, shifts: p.shifts, responsible: p.responsible, ...whoFields(), date: t.date, time: t.time },
     answers: {}, esc: {}, sig: {}, startedAt: Date.now() };
   S.inspections.push(insp); save(); V.batch = batchId; V.cur = insp.id; V.view = 'insp'; render();
 }
@@ -217,7 +217,7 @@ function viewInspHome() {
   const units = unitsForMe().filter(p => (p.listIds || []).some(id => S.lists.some(l => l.id === id)));
   const byFac = new Map(); units.forEach(p => { if (!byFac.has(p.facilityId)) byFac.set(p.facilityId, []); byFac.get(p.facilityId).push(p); });
   return hero('<div class="herotxt">إدارة الفنادق</div>') + `<div class="wrap" style="padding-top:14px"><div class="card welcome">
-  <h2>مرحباً بك ${esc(me().name)}</h2>
+  <h2>مرحباً بك ${esc(whoFields().person || me().name)}</h2>
   <p>نقدّر جهدك في أعمال الرقابة والمتابعة الميدانية، ونتمنى لك مروراً موفقاً ودقيقاً.</p>
   <p class="sign">مع تحيات إدارة الفنادق</p></div>
   ${sendCard(mine)}
@@ -235,7 +235,7 @@ function startMulti(placeIds) {
     (p.listIds || []).forEach(lid => {
       const l = S.lists.find(x => x.id === lid); if (!l) return;
       const insp = { id: uid('N'), batchId, listId: lid, placeId: p.id, snap: clone(l), fac: clone(fac), status: 'draft', synced: false, inspectorId: S.session,
-        header: { facility: fac.name || S.settings.facility, place: p.name, dept: p.dept, staff: p.staff, shifts: p.shifts, responsible: p.responsible, inspector: me().name, date: t.date, time: t.time },
+        header: { facility: fac.name || S.settings.facility, place: p.name, dept: p.dept, staff: p.staff, shifts: p.shifts, responsible: p.responsible, ...whoFields(), date: t.date, time: t.time },
         answers: {}, esc: {}, sig: {}, startedAt: Date.now() };
       S.inspections.push(insp); ids.push(insp.id);
     });
@@ -266,7 +266,7 @@ function viewAssign() {
     const rest = sorted.filter(l => !fit(l));
     return groups.map(x => `<optgroup label="${esc(x.g)}">${opts(x.items, sel)}</optgroup>`).join('') + (rest.length ? `<optgroup label="خارج خدمات المنشأة">${opts(rest, sel)}</optgroup>` : ''); };
   /* المشرف يظهر ضمن المسؤولين ليفتّش بنفسه، بعد المفتشين */
-  const insp = [...S.users.filter(u => u.role === 'inspector'), ...S.users.filter(u => u.role === 'supervisor')];
+  const insp = [...INSPECTORS.slots(S.users), ...S.users.filter(u => u.role !== 'supervisor' && !u.slot), ...S.users.filter(u => u.role === 'supervisor')];
   return bar('تعيين قوائم التحقق', 'home') + `<div class="wrap"><div class="card"><b>${esc(f.name || 'منشأة بلا اسم')}</b>
   <div class="mut">الخدمات المقدمة: ${esc((f.services || []).join('، ') || 'لم تُحدد')}</div>
   <p class="mut" style="margin:8px 0 0">محاور المرور: 1. المظهر العام والحالة الفنية والمرافق · 2. القوة البشرية والانضباط الإداري ورفع الكفاءة والتدريب · 3. تنظيم العمل وكفاءة التشغيل · 4. النواحي الإدارية والمالية والمستندية · 5. التأمين والحماية المدنية · 6. جودة الخدمات وسلامة الغذاء: قطاع الأغذية والمشروبات (المطعم، المطبخ، الكوفي شوب) وقطاع الغرف (الإشراف الداخلي، الاستقبال) · 7. التطوير والاستثمار وتعظيم الموارد. اختر ما يناسب خدمات المنشأة ثم حدد المفتش لكل قائمة.</p>
@@ -276,7 +276,7 @@ function viewAssign() {
    <select data-asl="${k}"><option value="">اختر قائمة التحقق</option>${groupedOpts(r.listId)}</select>
    <label class="f" style="margin-top:8px">اسم المكان</label><input type="text" data-asr="${k}" data-asf="name" value="${esc(r.name)}" placeholder="مثال: مطعم النيل">
    <label class="f" style="margin-top:8px">المفتشون المسؤولون</label>
-   ${insp.length ? insp.map(u => `<label class="row" style="gap:8px;padding:4px 0"><input type="checkbox" data-asi="${k}" data-asu="${u.id}" ${r.inspectorIds.includes(u.id) ? 'checked' : ''}> <span>${esc(u.name)}${u.role === 'supervisor' ? ' <span class="mut">(المشرف)</span>' : ''}</span></label>`).join('') : '<p class="mut">لا يوجد مستخدمون. أضفهم من الإعدادات ثم المستخدمون والصلاحيات.</p>'}
+   ${insp.length ? insp.map(u => `<label class="row" style="gap:8px;padding:4px 0"><input type="checkbox" data-asi="${k}" data-asu="${u.id}" ${r.inspectorIds.includes(u.id) ? 'checked' : ''}> <span>${esc(INSPECTORS.display(u))}${u.role === 'supervisor' ? ' <span class="mut">(المشرف)</span>' : ''}</span></label>`).join('') : '<p class="mut">لا يوجد مستخدمون. أضفهم من الإعدادات ثم المستخدمون والصلاحيات.</p>'}
    <details class="axis" style="margin-top:8px"><summary>بيانات اختيارية للمكان</summary><div class="item"><label class="f">المسؤول عن المكان</label><input type="text" data-asr="${k}" data-asf="responsible" value="${esc(r.responsible)}"></div>
    <div class="item grid2"><div><label class="f">عدد العاملين</label><input type="number" inputmode="numeric" data-asr="${k}" data-asf="staff" value="${esc(r.staff)}"></div><div><label class="f">عدد الورديات</label><input type="number" inputmode="numeric" data-asr="${k}" data-asf="shifts" value="${esc(r.shifts)}"></div></div></details></div>`).join('')}
   <button class="btn sec block" data-act="asgadd">＋ تعيين قائمة تحقق أخرى</button>

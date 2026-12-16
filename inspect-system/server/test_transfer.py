@@ -171,7 +171,7 @@ try:
     btxt = open(bpath, encoding="utf-8").read()
     bj = json.loads(btxt[btxt.index("=") + 1:].strip().rstrip(";"))
     check("ملف التطبيق يحمل القوائم والمستخدمين وإعدادات الكود", bj["config"]["lists"] and bj["config"]["transfer"]["codeKey"] == CODE_KEY
-          and len(bj["config"]["users"]) == 2)
+          and len(bj["config"]["users"]) == 6 and sorted(u.get("slot", 0) for u in bj["config"]["users"]) == [0, 1, 2, 3, 4, 5])  # 2.0: المشرف وخمسة مفتشين
     check("ملف التطبيق يحمل المفتاح العام فقط", bj["transferPub"]["n"] == PUB["n"] and PRIV["d"] not in btxt)
     check("رمز المشرف لا يُحمل في ملف التطبيق", "1234" not in btxt and "1111" in btxt)
 
