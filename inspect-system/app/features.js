@@ -48,7 +48,8 @@ const listTitle = id => (S.lists.find(l => l.id === id) || {}).title;
 const batchOf = i => S.inspections.filter(x => (x.batchId || x.id) === (i.batchId || i.id));
 const groupBatches = arr => { const m = new Map(); arr.forEach(i => { const k = i.batchId || i.id; if (!m.has(k)) m.set(k, []); m.get(k).push(i); }); return [...m.values()]; };
 /* المفتش يرى فقط الأماكن والقوائم التي عيّنه لها المشرف */
-const unitsForMe = () => S.places.filter(p => isSup() || (p.inspectorIds || []).includes(S.session));
+/* مع كود التشغيل (1.9) نسخة المفتش كاملة: يرى كل الأماكن ويختار القوائم بنفسه */
+const unitsForMe = () => S.places.filter(p => isSup() || (typeof accessFull === 'function' && accessFull()) || (p.inspectorIds || []).includes(S.session));
 const toNum = x => +x || 0;
 const bandFor = sc => BANDS.find(b => sc >= b[0]);
 const rkey = i => (i.header.place || '') + '|' + i.header.date;

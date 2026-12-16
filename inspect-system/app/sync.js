@@ -138,7 +138,8 @@ function sessionLost() {
 /* ===== المزامنة (نفس منطق الإصدار السابق) ===== */
 const syS = () => (S.sync = S.sync || { rev: 0, hash: '', dirty: false, since: {}, lastOk: 0, err: '' });
 const cfgOf = () => ({ lists: S.lists, places: S.places, users: S.users, facilities: S.facilities || [], facDeleted: !!S.facDeleted,
-  facility: S.settings.facility || '', heroImg: S.settings.heroImg || '', inspDeleted: S.inspDeleted || [] });
+  facility: S.settings.facility || '', heroImg: S.settings.heroImg || '', inspDeleted: S.inspDeleted || [],
+  ...(S.transfer ? { transfer: S.transfer } : {}) });
 function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h + ':' + s.length; }
 const cfgHash = () => hashStr(JSON.stringify(cfgOf()));
 
@@ -161,6 +162,7 @@ async function applyConfig(c) {
   if (c.facility) S.settings.facility = c.facility;
   if (c.heroImg) S.settings.heroImg = c.heroImg; else delete S.settings.heroImg;
   S.inspDeleted = c.inspDeleted || [];
+  if (c.transfer) S.transfer = c.transfer; /* مفتاح النقل وإعدادات كود التشغيل (الإصدار 1.9) */
   S.inspections = S.inspections.filter(i => !S.inspDeleted.includes(i.id));
   if (S.session && !S.users.some(u => u.id === S.session)) { S.session = null; V.view = 'login'; }
 }
