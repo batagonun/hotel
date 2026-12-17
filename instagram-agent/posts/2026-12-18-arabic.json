@@ -2,7 +2,7 @@
  "batch": "2026-12-w51",
  "post": "2026-12-18-arabic",
  "date": "2026-12-18T10:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "REEL",
  "caption": "أكتر من 400 مليون إنسان بيتكلموا العربي كل يوم… ومع ذلك لحد سنة 1973 ماكانتش لغة رسمية في الأمم المتحدة 📜\n\nفي 18 ديسمبر 1973 الجمعية العامة للأمم المتحدة اعتمدتها لغة رسمية سادسة، جنب الإنجليزي والفرنساوي والروسي والصيني والإسباني.\nومن سنة 2012؟ بقى اليوم ده هو اليوم العالمي للغة العربية. النهارده يعني.\n\nإيه أجمل كلمة عربية في رأيك؟ اكتبها في الكومنتات 👇\n\n📚 المصادر: اليونسكو، «اليوم العالمي للغة العربية» - قرار الجمعية العامة للأمم المتحدة رقم 3190 (1973)\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Ibn Al-Noor\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#اليوم_العالمي_للغة_العربية #اللغة_العربية #لغة_الضاد #حكاية_يوم",
  "media": "out/w50c/arabic.mp4",
@@ -10,5 +10,6 @@
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/6fd059a7c2a7801ceb4c7e84649eda909e9e77fd/instagram-agent/out/w50c/arabic.mp4",
  "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/6fd059a7c2a7801ceb4c7e84649eda909e9e77fd/instagram-agent/out/covers/2026-12-18-arabic.jpg",
  "topics_approved": "2026-12-17",
- "approval_text": "وانا موافق على المواضيع كلها ابتدي الانتاج"
+ "approval_text": "انشر",
+ "approved": "2026-12-17"
 }
