@@ -2,7 +2,7 @@
  "batch": "2026-12-w51",
  "post": "2026-12-20-gibran",
  "date": "2026-12-20T10:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "REEL",
  "caption": "جبران كتبها بالإنجليزي. سنة 1923. ولسه بتتقري لحد النهارده 🏹\n\n\"Your children are not your children.\"\nأولادكم ليسوا لكم، إنهم أبناء الحياة وبناتها المشتاقة إلى نفسها.\n\n\"They come through you but not from you.\"\nبكم يأتون لا منكم، ومع أنهم معكم فليسوا مِلكًا لكم.\n\n\"You may give them your love but not your thoughts.\"\nقد تعطونهم حبّكم لا أفكاركم، فلهم أفكارهم.\n\n\"You are the bows from which your children as living arrows are sent forth.\"\nأنتم الأقواس، وأبناؤكم سهام حيّة تنطلق منكم.\n\nأنا شايف إن آخر سطر ده أصعب واحد فيهم على أي أب وأم. إنت تتفق مع جبران ولا لأ؟ 👇\n\n📚 المصدر: Kahlil Gibran، كتاب «The Prophet» (1923)، فصل «On Children». الترجمة العربية من عندنا.\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Lasting Hope\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#جبران_خليل_جبران #النبي #تربية #اقتباسات",
  "media": "out/w50c/gibran.mp4",
@@ -10,5 +10,6 @@
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/6fd059a7c2a7801ceb4c7e84649eda909e9e77fd/instagram-agent/out/w50c/gibran.mp4",
  "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/6fd059a7c2a7801ceb4c7e84649eda909e9e77fd/instagram-agent/out/covers/2026-12-20-gibran.jpg",
  "topics_approved": "2026-12-17",
- "approval_text": "وانا موافق على المواضيع كلها ابتدي الانتاج"
+ "approval_text": "انشر",
+ "approved": "2026-12-17"
 }
