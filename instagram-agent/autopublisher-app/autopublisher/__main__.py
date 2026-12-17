@@ -13,6 +13,16 @@ from .queue import CAIRO
 from .transports import make_transport
 
 
+TRIGGERS = {"external": "خارجي (cron-job.org)", "schedule": "مواعيد GitHub الاحتياطية",
+            "manual": "تشغيل يدوي"}
+
+
+def trigger_line(now: datetime) -> str:
+    """سطر يوضح مين شغّل البرنامج وإمتى، علشان مقارنة الظل تعرف أي مُشغّل اشتغل فعلًا."""
+    kind = os.environ.get("TRIGGER", "manual")
+    return f"المُشغّل: {TRIGGERS.get(kind, kind)}، الوقت {now.astimezone(CAIRO):%Y-%m-%d %H:%M} بتوقيت القاهرة"
+
+
 def check(t) -> int:
     """اختبار الاتصال: قراءة فقط. يطبع أعدادًا لا محتوى، لأن سجل التشغيل قد يكون عامًا."""
     lines = [f"## اختبار اتصال للقراءة فقط (الطريق: {t.name})", ""]
@@ -66,7 +76,7 @@ def main(argv=None) -> int:
               formats=formats, dry_run=dry,
               grace_hours=a.grace_hours, reel_min_delay=a.reel_min_delay,
               active_from=datetime.fromisoformat(a.active_from).replace(tzinfo=CAIRO) if a.active_from else None)
-    md = summary_markdown(rep)
+    md = summary_markdown(rep) + "\n\n" + trigger_line(now)
     print(md)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:

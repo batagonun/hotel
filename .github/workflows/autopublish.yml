@@ -5,18 +5,18 @@ name: الناشر الآلي - إنستجرام وفيسبوك
 
 on:
   schedule:
-    # التشغيل الأساسي قبل الموعد بدقيقتين، بتوقيت القاهرة (ميزة timezone، سجل تغييرات GitHub مارس 2026)
-    - cron: '58 9,11,18 * * *'
-      timezone: 'Africa/Cairo'
-    # المتابعة والتعويض بعد الموعد بـ20 دقيقة، ومساءً فحص وجود ريل معتمد لبكرة
-    - cron: '20 10,12,19 * * *'
-      timezone: 'Africa/Cairo'
+    # احتياطي فقط. المُشغّل الأساسي خارجي (cron-job.org) يستدعي workflow_dispatch بـ mode=scheduled
+    # في المواعيد بالظبط، لأن مواعيد GitHub في مرحلة الظل (15 و16 ديسمبر) اشتغلت 4 مرات بس من 12
+    # وكلها متأخرة. الأوقات هنا بتوقيت UTC (بلا مفتاح timezone) وتغطي توقيت مصر الشتوي والصيفي:
+    # بعد ميعاد الريل 10:00 والضهر 12:00 والستوري 19:00 بالقاهرة. التشغيل المكرر آمن لأن
+    # البرنامج لا يعيد نشر ما نزل (السجل + فحص المنصة)، ومجموعة التزامن تمنع تشغيلين معًا.
+    - cron: '5,35 7-10,16-17 * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'check = اختبار اتصال للقراءة فقط، dry-run = تجربة بلا نشر، publish = تشغيل فعلي'
+        description: 'check = اختبار اتصال للقراءة فقط، dry-run = تجربة بلا نشر، publish = تشغيل فعلي، scheduled = المُشغّل الخارجي (يتبع إعدادات المرحلة)'
         type: choice
-        options: [check, dry-run, publish]
+        options: [check, dry-run, publish, scheduled]
         default: check
 
 concurrency:
@@ -35,7 +35,8 @@ jobs:
       TRANSPORT: ${{ vars.TRANSPORT || 'connect' }}
       AUTOPUBLISH_ENABLED: ${{ vars.AUTOPUBLISH_ENABLED || 'false' }}
       FORMATS: ${{ vars.FORMATS || 'STORY' }}
-      DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode != 'publish') && 'true' || (vars.DRY_RUN || 'true') }}
+      DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode != 'publish' && inputs.mode != 'scheduled') && 'true' || (vars.DRY_RUN || 'true') }}
+      TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || (inputs.mode == 'scheduled' && 'external' || 'manual') }}
       ACTIVE_FROM: ${{ vars.ACTIVE_FROM }}
       REEL_MIN_DELAY_MINUTES: ${{ vars.REEL_MIN_DELAY_MINUTES || '0' }}
       GRACE_HOURS: '6'

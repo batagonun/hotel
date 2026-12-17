@@ -256,5 +256,55 @@ class TestCli(Base):
         self.assertEqual(self.status("2026-12-14-sinnimar.json"), "scheduled")
 
 
+class TestStoryDuplicates(Base):
+    """دروس مرحلة الظل 15 و16 ديسمبر: الطابور وحده لا يكفي لمعرفة هل نزلت الستوري."""
+
+    def test_story_live_on_account_is_not_reposted(self):
+        # الوكيل القديم نزّل الستوري 6:53 مساءً ولم يحدّث الطابور (حالة ستوري البطاطا)
+        t = MockTransport(story_times=[cairo("2026-12-15T18:53")])
+        rep = run(self.q, t, now=cairo("2026-12-15T20:34"), check_tomorrow=False, formats={"STORY"})
+        self.assertFalse(any(c[1] == "STORIES" for c in t.calls))
+        self.assertTrue(any("ستوري ظاهرة" in x for x in rep.notes))
+        self.assertTrue(rep.ok)
+
+    def test_shadow_reports_story_as_already_live(self):
+        t = MockTransport(story_times=[cairo("2026-12-15T18:53")])
+        rep = run(self.q, t, now=cairo("2026-12-15T20:34"), dry_run=True, check_tomorrow=False, formats={"STORY"})
+        self.assertFalse(any("STORY" in x for x in rep.published))
+        self.assertTrue(any("ستوري ظاهرة" in x for x in rep.notes))
+
+    def test_yesterdays_story_does_not_block_today(self):
+        t = MockTransport(story_times=[cairo("2026-12-14T18:53")])
+        run(self.q, t, now=cairo("2026-12-15T18:58"), check_tomorrow=False, formats={"STORY"})
+        self.assertEqual(sum(1 for c in t.calls if c[1] == "STORIES"), 1)
+
+    def test_late_story_live_on_account_is_not_alarm(self):
+        # حالة ستوري زهير: التنبيه كان خاطئًا لأن الوكيل سجّلها منشورة صباح اليوم التالي
+        t = MockTransport(story_times=[cairo("2026-12-15T18:52")])
+        rep = run(self.q, t, now=cairo("2026-12-16T05:22"), check_tomorrow=False, formats={"STORY"})
+        self.assertTrue(rep.ok, rep.problems)
+        self.assertEqual(t.calls, [])
+
+    def test_late_story_missing_is_still_alarm(self):
+        rep = run(self.q, MockTransport(), now=cairo("2026-12-16T05:22"), check_tomorrow=False, formats={"STORY"})
+        self.assertTrue(any("فات ميعاده" in x for x in rep.problems))
+
+    def test_unreadable_stories_means_no_story_post(self):
+        t = MockTransport(fail={"stories"})
+        rep = run(self.q, t, now=cairo("2026-12-15T18:58"), check_tomorrow=False, formats={"STORY"})
+        self.assertFalse(any(c[1] == "STORIES" for c in t.calls))
+        self.assertTrue(any("تعذّر التأكد" in x for x in rep.problems))
+        self.assertEqual(self.status("2026-12-15-zuhair.json"), "scheduled")
+
+
+class TestTriggerLine(Base):
+    def test_summary_names_the_trigger(self):
+        env = dict(os.environ, TRANSPORT="mock", DRY_RUN="true", TRIGGER="external")
+        r = subprocess.run([sys.executable, "-m", "autopublisher", "--queue", str(self.q),
+                            "--now", "2026-12-14T12:01"], cwd=ROOT, env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("المُشغّل: خارجي", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
