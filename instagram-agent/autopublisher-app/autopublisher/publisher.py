@@ -18,6 +18,12 @@ from .transports import AuthError, PublishError, Transport
 
 ALLOWED_MEDIA_PREFIXES = ("https://raw.githubusercontent.com/batagonun/hotel/",)
 
+# الستوري بلا كابشن، فمنع تكرارها يعتمد على المنصة نفسها: أي ستوري ظاهرة على الحساب
+# نُشرت خلال هذه الساعات قبل موعد الستوري (أو بعده) تُعتبر هي ستوري اليوم.
+# السبب: يوم 16 ديسمبر نزّل الوكيل القديم ستوري البطاطا ولم يحدّث ملف الطابور،
+# فكان البرنامج سيعيد نشرها لو كان يعتمد على الطابور وحده.
+STORY_WINDOW_HOURS = float(os.environ.get("STORY_WINDOW_HOURS", "6"))
+
 
 @dataclass
 class Report:
@@ -58,6 +64,27 @@ def _already_on(first_line: str, texts: list[str]) -> bool:
     return bool(first_line) and any(first_line in (t or "") for t in texts)
 
 
+class StoryCheck:
+    """قراءة الستوري الظاهرة مرة واحدة في كل تشغيل."""
+
+    def __init__(self, transport: Transport):
+        self.t = transport
+        self._times: list[datetime] | None = None
+        self.error: str | None = None
+
+    def live_for(self, post: Post) -> bool | None:
+        """True لو فيه ستوري ظاهرة تخص موعد هذا المنشور، None لو تعذّرت القراءة."""
+        if self._times is None and self.error is None:
+            try:
+                self._times = self.t.live_ig_story_times()
+            except PublishError as e:
+                self.error = str(e)[:200]
+        if self._times is None:
+            return None
+        start = post.due_at - timedelta(hours=STORY_WINDOW_HOURS)
+        return any(ts >= start for ts in self._times)
+
+
 def _mark_published(post: Post, ig: dict | None, now: datetime, dry: bool):
     if dry:
         return
@@ -77,6 +104,7 @@ def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
     formats = formats or {"REEL", "STORY"}
     ledger = Ledger(ledger_path or queue_root / "state" / "autopublish-ledger.json")
     rep = Report()
+    stories = StoryCheck(transport)
     posts = load_queue(queue_root)
     plan = plan_run(posts, now, grace_hours=grace_hours, active_from=active_from)
 
@@ -99,6 +127,9 @@ def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
             if _already_on(post.first_line, late_captions):
                 rep.notes.append(f"{post.post_id}: منشور بالفعل على إنستجرام (خارج البرنامج)")
                 continue
+        if post.fmt == "STORY" and stories.live_for(post):
+            rep.notes.append(f"{post.post_id}: فيه ستوري ظاهرة على الحساب في ميعادها (نُشرت خارج البرنامج)")
+            continue
         rep.problems.append(f"«{post.post_id}» فات ميعاده بأكثر من {grace_hours:g} ساعات ولم يُنشر؛ محتاج قرار المالك")
 
     for post in plan.due:
@@ -114,7 +145,7 @@ def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
             rep.problems.append(f"{post.post_id}: رابط الوسائط خارج المستودع المعتمد، لم يُنشر")
             continue
         try:
-            _publish_one(post, transport, ledger, rep, now, dry_run)
+            _publish_one(post, transport, ledger, rep, now, dry_run, stories)
         except AuthError as e:
             rep.auth_problem = True
             rep.problems.append(f"{post.post_id}: الربط محتاج تجديد من المالك ({e})")
@@ -131,15 +162,26 @@ def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
     return rep
 
 
-def _publish_one(post: Post, t: Transport, ledger: Ledger, rep: Report, now: datetime, dry: bool):
+def _publish_one(post: Post, t: Transport, ledger: Ledger, rep: Report, now: datetime, dry: bool,
+                 stories: StoryCheck | None = None):
     pid = post.post_id
     ig_res = ledger.get(pid, "ig")
+    stories = stories or StoryCheck(t)
 
     # 1) إنستجرام
     if not ig_res:
+        story_live = stories.live_for(post) if post.fmt == "STORY" else False
         if post.fmt == "REEL" and _already_on(post.first_line, t.recent_ig_captions(5)):
             ig_res = {"id": "found-existing", "note": "موجود قبل كده (نشر يدوي أو قديم)"}
             rep.notes.append(f"{pid}: موجود على إنستجرام بالفعل، لم يُعَد نشره")
+        elif story_live:
+            ig_res = {"id": "found-existing", "note": "ستوري ظاهرة على الحساب في ميعادها"}
+            rep.notes.append(f"{pid}: فيه ستوري ظاهرة على الحساب في ميعادها، لم يُعَد نشرها")
+        elif story_live is None:
+            # لا ننشر ستوري ونحن لا نعرف هل نزلت أم لا: التشغيل التالي يعيد المحاولة
+            msg = f"{pid}: تعذّر التأكد من الستوري المنشورة ({stories.error})، فلم تُنشر"
+            (rep.notes if dry else rep.problems).append(msg)
+            return
         elif dry:
             rep.published.append(f"[تجربة] كان سيُنشر {post.fmt} «{pid}» على إنستجرام")
             ig_res = None

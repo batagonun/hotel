@@ -10,9 +10,18 @@ from __future__ import annotations
 
 import os
 import time
+from datetime import datetime
 from typing import Protocol
 
 from . import http
+
+
+def _parse_ts(value: str) -> datetime | None:
+    """توقيت Meta مثل 2026-12-16T16:53:03+0000."""
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S%z")
+    except (TypeError, ValueError):
+        return None
 
 
 class PublishError(Exception):
@@ -29,6 +38,7 @@ class Transport(Protocol):
     def publish_ig(self, media_type: str, media_url: str, caption: str = "",
                    cover_url: str | None = None) -> dict: ...
     def recent_fb_texts(self, limit: int = 5) -> list[str]: ...
+    def live_ig_story_times(self) -> list[datetime]: ...
     def publish_fb_video(self, file_url: str, description: str) -> dict: ...
     def set_fb_thumbnail(self, video_id: str, cover_url: str) -> None: ...
 
@@ -133,6 +143,11 @@ class ComposioTransport:
                       {"ig_user_id": "me", "limit": limit, "fields": "id,permalink,timestamp,caption"},
                       self.ig_acc)
         return [i.get("caption", "") or "" for i in self._items(d)]
+
+    def live_ig_story_times(self) -> list[datetime]:
+        """أوقات الستوري الظاهرة الآن على الحساب (آخر 24 ساعة)، من المنصة نفسها لا من الطابور."""
+        d = self._run("INSTAGRAM_GET_IG_USER_STORIES", {"fields": "id,timestamp"}, self.ig_acc)
+        return [t for t in (_parse_ts(i.get("timestamp")) for i in self._items(d)) if t]
 
     def publish_ig(self, media_type, media_url, caption="", cover_url=None):
         args = {"ig_user_id": "me", "media_type": media_type}
@@ -316,6 +331,10 @@ class GraphTransport:
         d = self._call("GET", f"{self.ig}/media", params={"fields": "caption,timestamp", "limit": limit})
         return [i.get("caption", "") for i in d.get("data", [])]
 
+    def live_ig_story_times(self):
+        d = self._call("GET", f"{self.ig}/stories", params={"fields": "id,timestamp"})
+        return [t for t in (_parse_ts(i.get("timestamp")) for i in d.get("data", [])) if t]
+
     def publish_ig(self, media_type, media_url, caption="", cover_url=None):
         form = {"media_type": media_type}
         if media_type == "REELS":
@@ -361,7 +380,9 @@ class MockTransport:
     """محاكاة كاملة للاختبار: تسجل ما كان سيحدث ولا تتصل بأي شيء."""
     name = "mock"
 
-    def __init__(self, ig_captions=None, fb_texts=None, fail=None):
+    def __init__(self, ig_captions=None, fb_texts=None, fail=None, story_times=None, now=None):
+        self.story_times = list(story_times or [])  # أوقات ستوري ظاهرة على الحساب
+        self.now = now
         self.ig_captions = list(ig_captions or [])
         self.fb_texts = list(fb_texts or [])
         self.fail = set(fail or [])  # قيم ممكنة: ig, fb, auth, thumb
@@ -370,6 +391,11 @@ class MockTransport:
 
     def recent_ig_captions(self, limit=5):
         return self.ig_captions[:limit]
+
+    def live_ig_story_times(self):
+        if "stories" in self.fail:
+            raise PublishError("فشل تجريبي في قراءة الستوري")
+        return list(self.story_times)
 
     def publish_ig(self, media_type, media_url, caption="", cover_url=None):
         self.calls.append(("ig", media_type, media_url))
@@ -380,6 +406,8 @@ class MockTransport:
         self._n += 1
         if caption:
             self.ig_captions.insert(0, caption)
+        if media_type == "STORIES":
+            self.story_times.insert(0, self.now or datetime.now().astimezone())
         return {"id": f"ig{self._n}", "permalink": f"https://www.instagram.com/reel/TEST{self._n}/"}
 
     def recent_fb_texts(self, limit=5):
