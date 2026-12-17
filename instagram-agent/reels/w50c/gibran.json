@@ -1,0 +1,127 @@
+{
+ "id": "gibran",
+ "series": "بيت وحكمة",
+ "music": "lasting-hope.mp3",
+ "accent": "#f0b860",
+ "filter": "brightness(.75) contrast(1.05)",
+ "src": "📚 Kahlil Gibran, «The Prophet» (1923)، فصل On Children - الترجمة العربية من عندنا<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي",
+ "layers": [
+  {
+   "type": "cards",
+   "dur": 10.16,
+   "bg": "../../assets/w50c/gibran-book.png",
+   "cards": [
+    {
+     "t": "جبران كتبها <b>بالإنجليزي</b><br>سنة 1923…<br>ولسه بتتقري لحد النهارده",
+     "top": 420,
+     "at": 0.4
+    }
+   ],
+   "kb": "in",
+   "_say": "جُبْرَانُ خَلِيل جُبْرَان، كَتَبَ بِالْإِنْجِلِيزِيَّةِ عَامَ أَلْفٍ وَتِسْعِمِائَةٍ وَثَلَاثَةٍ وَعِشْرِينَ كَلِمَاتٍ عَنِ الْأَبْنَاءِ، مَا زَالَتْ تُقْرَأُ إِلَى الْيَوْمِ."
+  },
+  {
+   "type": "cards",
+   "dur": 6.27,
+   "bg": "../../assets/w50c/gibran-child.png",
+   "cards": [
+    {
+     "t": "<span dir='ltr'>“Your children are not your children.”</span>",
+     "top": 380,
+     "at": 0.3,
+     "size": 58
+    },
+    {
+     "t": "<b>أولادكم ليسوا لكم</b><br>إنهم أبناء الحياة وبناتها<br>المشتاقة إلى نفسها",
+     "top": 1150,
+     "at": 1.0
+    }
+   ],
+   "kb": "in",
+   "_say": "أَوْلَادُكُمْ لَيْسُوا لَكُمْ، إِنَّهُمْ أَبْنَاءُ الْحَيَاةِ وَبَنَاتُهَا، الْمُشْتَاقَةِ إِلَى نَفْسِهَا."
+  },
+  {
+   "type": "cards",
+   "dur": 5.25,
+   "bg": "../../assets/w50c/gibran-child.png",
+   "cards": [
+    {
+     "t": "<span dir='ltr'>“They come through you<br>but not from you.”</span>",
+     "top": 380,
+     "at": 0.3,
+     "size": 58
+    },
+    {
+     "t": "بكم يأتون… <b>لا منكم</b><br>ومع أنهم معكم<br>فليسوا مِلكًا لكم",
+     "top": 1150,
+     "at": 1.0
+    }
+   ],
+   "kb": "out",
+   "_say": "بِكُمْ يَأْتُونَ، لَا مِنْكُمْ، وَمَعَ أَنَّهُمْ مَعَكُمْ، فَلَيْسُوا مِلْكًا لَكُمْ."
+  },
+  {
+   "type": "cards",
+   "dur": 4.35,
+   "bg": "../../assets/w50c/gibran-book.png",
+   "cards": [
+    {
+     "t": "<span dir='ltr'>“You may give them your love<br>but not your thoughts.”</span>",
+     "top": 380,
+     "at": 0.3,
+     "size": 58
+    },
+    {
+     "t": "قد تعطونهم <b>حبّكم</b>… لا <b>أفكاركم</b><br>فلهم أفكارهم",
+     "top": 1150,
+     "at": 1.0
+    }
+   ],
+   "kb": "in",
+   "_say": "قَدْ تُعْطُونَهُمْ حُبَّكُمْ، لَا أَفْكَارَكُمْ، فَلَهُمْ أَفْكَارُهُمْ."
+  },
+  {
+   "type": "cards",
+   "dur": 4.6,
+   "bg": "../../assets/w50c/gibran-bow.png",
+   "cards": [
+    {
+     "t": "<span dir='ltr'>“You are the bows from which<br>your children as living arrows<br>are sent forth.”</span>",
+     "top": 340,
+     "at": 0.3,
+     "size": 54
+    },
+    {
+     "t": "أنتم <b>الأقواس</b>…<br>وأبناؤكم <b>سهام حيّة</b> تنطلق منكم",
+     "top": 1200,
+     "at": 1.2
+    }
+   ],
+   "kb": "in",
+   "_say": "أَنْتُمُ الْأَقْوَاسُ، وَأَبْنَاؤُكُمْ سِهَامٌ حَيَّةٌ تَنْطَلِقُ مِنْكُمْ."
+  },
+  {
+   "type": "cards",
+   "dur": 5.02,
+   "bg": "../../assets/w50c/gibran-bow.png",
+   "cards": [
+    {
+     "t": "تتفق مع <b>جبران</b>؟ 👇",
+     "top": 460,
+     "at": 0.3
+    },
+    {
+     "t": "<span style='font-size:44px'>بكرة 10 الصبح: <b>أقصر نهار في السنة… كام ساعة؟</b></span>",
+     "top": 1300,
+     "at": 2.0,
+     "size": 44
+    }
+   ],
+   "kb": "out",
+   "_say": "فَهَلْ تَتَّفِقُ مَعَ جُبْرَان؟"
+  }
+ ],
+ "voice_offset": 0.6,
+ "voice_file": "reels/w50c/gibran-voice.wav",
+ "voice_topic_saved": "شعر"
+}

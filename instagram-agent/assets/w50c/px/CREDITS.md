@@ -5,3 +5,4 @@
 - 4061886 cutting-sweet-potatoes-into-pieces — https://www.pexels.com/video/4061886/
 - 39958671 delicious-sweet-potatoes-frying-in-pan — https://www.pexels.com/video/39958671/
 - 4061846 chopping-of-sweet-potato — https://www.pexels.com/video/4061846/
+- 39556474 traditional-farming-teamwork-in-rural-field — https://www.pexels.com/video/39556474/
