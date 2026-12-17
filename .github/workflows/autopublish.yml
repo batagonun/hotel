@@ -52,12 +52,12 @@ jobs:
       QUEUE_BRANCH: ${{ vars.QUEUE_BRANCH || 'main' }}
     steps:
       - name: Checkout tool (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: tool
           sparse-checkout: instagram-agent/autopublisher-app
       - name: Checkout queue branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ env.QUEUE_BRANCH }}
           path: queue
