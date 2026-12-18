@@ -8,7 +8,7 @@
  "layers": [
   {
    "type": "cards",
-   "dur": 5.32,
+   "dur": 4.17,
    "bg": "../../assets/w50c/sol-clock.png",
    "cards": [
     {
@@ -22,7 +22,7 @@
   },
   {
    "type": "cards",
-   "dur": 5.98,
+   "dur": 6.35,
    "bg": "../../assets/w50c/sol-nile.png",
    "cards": [
     {
@@ -36,7 +36,7 @@
   },
   {
    "type": "cards",
-   "dur": 6.45,
+   "dur": 6.71,
    "bg": "../../assets/w50c/sol-nile.png",
    "cards": [
     {
@@ -46,11 +46,11 @@
     }
    ],
    "kb": "out",
-   "_say": "يعني نهار عشر ساعات وتناشر دقيقة بس، أقصر من نهار يونيو بحوالي أربع ساعات."
+   "_say": "يعني نهار عشر ساعات، واتناشر دقيقة بس، أقصر من نهار يونيو بحوالي أربع ساعات."
   },
   {
    "type": "cards",
-   "dur": 5.42,
+   "dur": 6.57,
    "bg": "../../assets/w50c/sol-earth.png",
    "cards": [
     {
@@ -64,7 +64,7 @@
   },
   {
    "type": "cards",
-   "dur": 6.97,
+   "dur": 5.88,
    "bg": "../../assets/w50c/sol-clock.png",
    "cards": [
     {
@@ -78,7 +78,7 @@
   },
   {
    "type": "cards",
-   "dur": 9.04,
+   "dur": 8.84,
    "bg": "../../assets/w50c/sol-nile.png",
    "cards": [
     {
@@ -97,7 +97,7 @@
    "_say": "وبعدها النهار هيبتدي يطول شوية بشوية. وإنت، بتحب الشتا ولا الصيف؟"
   }
  ],
- "voice_file": "reels/w50c/solstice-voice.wav",
  "voice_offset": 0.6,
- "voice_topic_saved": "معلومة علمية"
+ "voice_file": "reels/w50c/solstice-voice.wav",
+ "voice_topic_saved": "مناسبة وطنية"
 }
