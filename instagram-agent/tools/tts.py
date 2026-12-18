@@ -58,7 +58,7 @@ STYLE = {
         "انطق الكلمات الإنجليزية بنطق مصري طبيعي."
     ),
 }
-COMMON = "لا تضف أي كلمة غير موجودة في النص."
+COMMON = "لا تضف أي كلمة غير موجودة في النص. ابدأ فورًا بأول كلمة في النص، ولا تقل أي شيء قبله ولا بعده، ولا تؤلف شعرًا أو كلامًا من عندك."
 
 # Gemini TTS speaks everything in the prompt unless the delivery notes are fenced off
 # from the words to say. A flat "instructions + النص:" prompt (or "Say ...: text") made
