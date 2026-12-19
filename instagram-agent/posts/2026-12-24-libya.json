@@ -2,12 +2,14 @@
  "batch": "2026-12-w51",
  "post": "2026-12-24-libya",
  "date": "2026-12-24T10:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "REEL",
  "caption": "«يا بلادي، يا بلادي، بجهادي وجلادي»… نشيد ليبيا، ولحنه مصري 🎶\n\nفي 24 ديسمبر 1951 ليبيا أعلنت استقلالها.\nكلمات النشيد كتبها الشاعر الليبي البشير العريبي.\nواللحن؟ موسيقار الأجيال محمد عبد الوهاب، سنة 1951.\n\nالنشيد اتغيّر سنة 1969، ورجع نشيد رسمي سنة 2011.\n\nومش اللحن المصري الوحيد في أناشيد العرب: نشيد الجزائر «قسمًا» لحّنه المصري محمد فوزي. حكايته على صفحتنا في فيسبوك.\n\nتعرف نشيد عربي تاني لحنه مصري؟ قولنا 👇\n\n📚 المصادر: ويكيبيديا، «Libya, Libya, Libya» و«Kingdom of Libya» و«Kassaman» (CC BY-SA 4.0)\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Ancient Rite\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#ليبيا #يا_بلادي #محمد_عبد_الوهاب #أناشيد_وأوطان",
  "media": "out/w50c/libya.mp4",
  "publish_via": "composio",
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/5800dc667a70713ffe9e1fc7706a7f52bfaf143f/instagram-agent/out/w50c/libya.mp4",
  "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/5800dc667a70713ffe9e1fc7706a7f52bfaf143f/instagram-agent/out/covers/2026-12-24-libya.jpg",
- "topics_approved": "2026-12-17"
+ "topics_approved": "2026-12-17",
+ "approved": "2026-12-19",
+ "approval_text": "انشر"
 }

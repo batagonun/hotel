@@ -3,9 +3,11 @@
  "post": "2026-12-23-libya-story",
  "teases": "2026-12-24-libya",
  "date": "2026-12-23T19:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "STORY",
  "media": "out/w50c/stories/2026-12-23-libya.jpg",
  "publish_via": "composio",
- "media_url": "https://raw.githubusercontent.com/batagonun/hotel/5800dc667a70713ffe9e1fc7706a7f52bfaf143f/instagram-agent/out/w50c/stories/2026-12-23-libya.jpg"
+ "media_url": "https://raw.githubusercontent.com/batagonun/hotel/5800dc667a70713ffe9e1fc7706a7f52bfaf143f/instagram-agent/out/w50c/stories/2026-12-23-libya.jpg",
+ "approved": "2026-12-19",
+ "approval_text": "انشر"
 }
