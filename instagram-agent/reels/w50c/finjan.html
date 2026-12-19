@@ -66,11 +66,8 @@ body>div{direction:rtl}
 <div class="L" id="L5">
 <div class="photo" id="p5" style="background-image:url('../../assets/w50c/fin-cup.png');background-position:center"></div>
 <div class="tint"></div><div class="glow"></div>
-<div class="band" id="b5">
-<div class="v">يا ولدي قد مات <span class="rh">شهيدا</span></div>
-<div class="v">من مات فداء <span class="rh">للمحبوب</span></div>
-</div>
-<div class="who" id="w5">وكان قلقان من الرقابة على السطر ده</div>
+<div class="card" id="c5_0" style="top:420px">في ديوان نزار:<br>«من مات <b>على دين المحبوب</b>»</div>
+<div class="card" id="c5_1" style="top:1150px">وفي الأغنية، خوفًا من الرقابة:<br>«من مات <b>فداء للمحبوب</b>»</div>
 </div>
 <div class="L" id="L6">
 <div class="photo" id="p6" style="background-image:url('../../assets/w50c/fin-organ.png');background-position:center"></div>
@@ -99,10 +96,10 @@ body>div{direction:rtl}
 <div class="card" id="c10_1" style="top:1300px;font-size:44px"><span style='font-size:44px'>بكرة 10 الصبح: <b>عيد النصر… بورسعيد 1956</b></span></div>
 </div>
 <div class="series"><span>حكاية أغنية</span></div>
-<div class="src" id="src">📚 الجزيرة الوثائقية «قارئة الفنجان.. قصة الشاعر والمطرب والحسناء» (2019) - التلفزيون العربي «قصة أغنية قارئة الفنجان» (2025)<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي</div>
+<div class="src" id="src">📚 الجزيرة الوثائقية (2019) - التلفزيون العربي (2025) - نص القصيدة: جريدة الرأي<br>🤖 الصور والصوت مولّدين بالذكاء الاصطناعي</div>
 <div class="handle">@batagonun</div>
 <script>
-const S=[[0, 5.8], [5.8, 12.25], [12.25, 21.4], [21.4, 25.75], [25.75, 32.55], [32.55, 39.7], [39.7, 45.05], [45.05, 54.5], [54.5, 60.7], [60.7, 67.9], [67.9, 75.0]],Ls=[{"type": "verse", "n": 2, "at": [], "kb": "in", "vid": false, "vs": 0}, {"type": "verse", "n": 2, "at": [], "kb": "out", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "out", "vid": false, "vs": 0}, {"type": "verse", "n": 2, "at": [], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "out", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 2, "at": [0.3, 2.0], "kb": "out", "vid": false, "vs": 0}],TOTAL=75.0;
+const S=[[0, 5.9], [5.9, 13.4], [13.4, 25.9], [25.9, 30.2], [30.2, 37.2], [37.2, 48.7], [48.7, 54.5], [54.5, 64.3], [64.3, 71.3], [71.3, 82.1], [82.1, 89.37]],Ls=[{"type": "verse", "n": 2, "at": [], "kb": "in", "vid": false, "vs": 0}, {"type": "verse", "n": 2, "at": [], "kb": "out", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "out", "vid": false, "vs": 0}, {"type": "cards", "n": 2, "at": [0.5, 6.0], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "out", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 1, "at": [0.4], "kb": "in", "vid": false, "vs": 0}, {"type": "cards", "n": 2, "at": [0.3, 2.0], "kb": "out", "vid": false, "vs": 0}],TOTAL=89.37;
 const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>1-Math.pow(1-cl(v),3);
 const $=id=>document.getElementById(id);
 function pop(id,lt,a,dy){const e=$(id);if(!e)return;const k=ease((lt-a)/0.6);e.style.opacity=k;e.style.transform='translateY('+((1-k)*(dy===undefined?40:dy))+'px)'}

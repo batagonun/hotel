@@ -10,7 +10,7 @@
  "layers": [
   {
    "type": "verse",
-   "dur": 8.35,
+   "dur": 5.9,
    "bg": "../../assets/w50c/fin-cup.png",
    "kb": "in",
    "lines": [
@@ -28,7 +28,7 @@
   },
   {
    "type": "verse",
-   "dur": 4.66,
+   "dur": 7.5,
    "bg": "../../assets/w50c/fin-cup.png",
    "kb": "out",
    "lines": [
@@ -46,7 +46,7 @@
   },
   {
    "type": "cards",
-   "dur": 21.56,
+   "dur": 12.5,
    "bg": "../../assets/w50c/fin-cup.png",
    "cards": [
     {
@@ -60,7 +60,7 @@
   },
   {
    "type": "cards",
-   "dur": 7.43,
+   "dur": 4.3,
    "bg": "../../assets/w50c/fin-phone.png",
    "cards": [
     {
@@ -74,7 +74,7 @@
   },
   {
    "type": "cards",
-   "dur": 11.32,
+   "dur": 7.0,
    "bg": "../../assets/w50c/fin-phone.png",
    "cards": [
     {
@@ -88,7 +88,7 @@
   },
   {
    "type": "cards",
-   "dur": 15.74,
+   "dur": 11.5,
    "bg": "../../assets/w50c/fin-cup.png",
    "kb": "in",
    "cards": [
@@ -100,14 +100,14 @@
     {
      "t": "وفي الأغنية، خوفًا من الرقابة:<br>«من مات <b>فداء للمحبوب</b>»",
      "top": 1150,
-     "at": 3.0
+     "at": 6.0
     }
    ],
    "_say": "وَخَشِيَ عَبْدُ الْحَلِيمِ الرَّقَابَةَ عَلَى بَيْتٍ وَاحِدٍ. كَتَبَهُ نِزَار: مَنْ مَاتَ عَلَى دِينِ الْمَحْبُوب، فَصَارَ فِي الْأُغْنِيَةِ: مَنْ مَاتَ فِداء لِلْمَحْبُوب."
   },
   {
    "type": "cards",
-   "dur": 9.66,
+   "dur": 5.8,
    "bg": "../../assets/w50c/fin-organ.png",
    "cards": [
     {
@@ -121,7 +121,7 @@
   },
   {
    "type": "cards",
-   "dur": 17.29,
+   "dur": 9.8,
    "bg": "../../assets/w50c/fin-organ.png",
    "cards": [
     {
@@ -135,7 +135,7 @@
   },
   {
    "type": "cards",
-   "dur": 9.79,
+   "dur": 7.0,
    "bg": "../../assets/w50c/fin-organ.png",
    "cards": [
     {
@@ -149,7 +149,7 @@
   },
   {
    "type": "cards",
-   "dur": 15.28,
+   "dur": 10.8,
    "bg": "../../assets/w50c/fin-mic.png",
    "cards": [
     {
@@ -163,7 +163,7 @@
   },
   {
    "type": "cards",
-   "dur": 9.78,
+   "dur": 7.27,
    "bg": "../../assets/w50c/fin-cup.png",
    "cards": [
     {
