@@ -3,11 +3,13 @@
  "post": "2026-12-21-finjan-story",
  "teases": "2026-12-22-finjan",
  "date": "2026-12-21T19:00",
- "status": "scheduled",
+ "status": "published",
  "format": "STORY",
  "media": "out/w50c/stories/2026-12-21-finjan.jpg",
  "publish_via": "composio",
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/31a5b240d0a58a4472d06c2ed90a4606bd450ee8/instagram-agent/out/w50c/stories/2026-12-21-finjan.jpg",
  "approved": "2026-12-19",
- "approval_text": "وريني اللي جاهزه انشرها"
+ "approval_text": "وريني اللي جاهزه انشرها",
+ "published_at": "2026-12-21T18:58+0200",
+ "published_by": "autopublisher"
 }
