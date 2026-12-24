@@ -3,9 +3,11 @@
  "post": "2026-12-26-yusfi-story",
  "teases": "2026-12-27-yusfi",
  "date": "2026-12-26T19:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "STORY",
  "media": "out/w50c/stories/2026-12-26-yusfi.jpg",
  "publish_via": "composio",
- "media_url": "https://raw.githubusercontent.com/batagonun/hotel/e279ea60320096c95ab09a75a52569c0c6613b16/instagram-agent/out/w50c/stories/2026-12-26-yusfi.jpg"
+ "media_url": "https://raw.githubusercontent.com/batagonun/hotel/e279ea60320096c95ab09a75a52569c0c6613b16/instagram-agent/out/w50c/stories/2026-12-26-yusfi.jpg",
+ "approved": "2026-12-24",
+ "approval_text": "موافق جدول على الاثنين انشر"
 }

@@ -2,7 +2,7 @@
  "batch": "2026-12-w52",
  "post": "2026-12-27-yusfi",
  "date": "2026-12-27T10:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "REEL",
  "caption": "يوسفي ولا برتقال؟ مين فيهم أفيد في الشتا؟ 🍊\n\nفيتامين سي في كل 100 جرام:\nالبرتقال حوالي 53 مجم. اليوسفي حوالي 27 بس.\nيعني البرتقال فيه تقريبًا الضعف 🏆\n\nبس استنى.\nفي فيتامين أ، اليوسفي بيكسب: 34 ميكروجرام في كل 100 جرام، قصاد 11 بس في البرتقال. يعني حوالي 3 أضعاف.\n\nالخلاصة؟ كُل الاتنين 😄\nوإنت، فريق يوسفي ولا فريق برتقال؟ 👇\n\n📚 المصدر: قاعدة بيانات وزارة الزراعة الأمريكية USDA FoodData Central (Tangerines raw 169105، Oranges raw 169097)\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Carefree\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#يوسفي #برتقال #فيتامين_سي #معلومة_صحية",
  "media": "out/w50c/yusfi.mp4",
@@ -10,5 +10,7 @@
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/e279ea60320096c95ab09a75a52569c0c6613b16/instagram-agent/out/w50c/yusfi.mp4",
  "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/e279ea60320096c95ab09a75a52569c0c6613b16/instagram-agent/out/covers/2026-12-27-yusfi.jpg",
  "topics_approved": "2026-12-24",
- "topics_approval_text": "موافق ابدأ من السبت"
+ "topics_approval_text": "موافق ابدأ من السبت",
+ "approved": "2026-12-24",
+ "approval_text": "موافق جدول على الاثنين انشر"
 }
