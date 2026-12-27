@@ -10,7 +10,7 @@
  "layers": [
   {
    "type": "verse",
-   "dur": 7.55,
+   "dur": 6.92,
    "bg": "../../assets/w50c/mt-lion.png",
    "kb": "in",
    "lines": [
@@ -28,7 +28,7 @@
   },
   {
    "type": "cards",
-   "dur": 6.55,
+   "dur": 5.75,
    "bg": "../../assets/w50c/mt-lion.png",
    "kb": "out",
    "cards": [
@@ -42,7 +42,7 @@
   },
   {
    "type": "cards",
-   "dur": 4.73,
+   "dur": 4.55,
    "bg": "../../assets/w50c/mt-court.png",
    "kb": "in",
    "cards": [
@@ -56,7 +56,7 @@
   },
   {
    "type": "cards",
-   "dur": 5.47,
+   "dur": 3.56,
    "bg": "../../assets/w50c/mt-court.png",
    "kb": "out",
    "cards": [
@@ -70,7 +70,7 @@
   },
   {
    "type": "verse",
-   "dur": 6.32,
+   "dur": 4.0,
    "bg": "../../assets/w50c/mt-court.png",
    "kb": "in",
    "lines": [
@@ -88,7 +88,7 @@
   },
   {
    "type": "cards",
-   "dur": 2.28,
+   "dur": 4.56,
    "bg": "../../assets/w50c/mt-rider.png",
    "kb": "out",
    "cards": [
@@ -102,7 +102,7 @@
   },
   {
    "type": "verse",
-   "dur": 5.12,
+   "dur": 6.96,
    "bg": "../../assets/w50c/mt-rider.png",
    "kb": "in",
    "lines": [
@@ -120,7 +120,7 @@
   },
   {
    "type": "cards",
-   "dur": 6.82,
+   "dur": 5.75,
    "bg": "../../assets/w50c/mt-lion.png",
    "kb": "out",
    "cards": [
