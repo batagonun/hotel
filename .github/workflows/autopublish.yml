@@ -39,6 +39,7 @@ jobs:
       TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || (inputs.mode == 'scheduled' && 'external' || 'manual') }}
       ACTIVE_FROM: ${{ vars.ACTIVE_FROM }}
       REEL_MIN_DELAY_MINUTES: ${{ vars.REEL_MIN_DELAY_MINUTES || '0' }}
+      REEL_ACTIVE_FROM: ${{ vars.REEL_ACTIVE_FROM }}
       GRACE_HOURS: '6'
       FB_PAGE_ID: ${{ vars.FB_PAGE_ID || '1440501585815009' }}
       COMPOSIO_CONSUMER_KEY: ${{ secrets.COMPOSIO_CONSUMER_KEY }}

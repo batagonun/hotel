@@ -54,6 +54,8 @@ def main(argv=None) -> int:
                     help="تاريخ بدء مسؤولية البرنامج (بتوقيت القاهرة)؛ ما قبله يُتجاهل")
     ap.add_argument("--reel-min-delay", type=float, default=float(os.environ.get("REEL_MIN_DELAY_MINUTES", "0")),
                     help="مرحلة التعويض: لا يُنشر الريل إلا بعد هذه الدقائق من موعده")
+    ap.add_argument("--reel-active-from", default=os.environ.get("REEL_ACTIVE_FROM"),
+                    help="أول يوم ينشر فيه البرنامج الريلز (بتوقيت القاهرة)؛ ريلز ما قبله تفضل مع الوكيل")
     ap.add_argument("--check", action="store_true",
                     help="اختبار اتصال للقراءة فقط: يقرأ آخر المنشورات ولا ينشر شيئًا")
     a = ap.parse_args(argv)
@@ -75,6 +77,7 @@ def main(argv=None) -> int:
               ledger_path=Path(a.ledger) if a.ledger else None,
               formats=formats, dry_run=dry,
               grace_hours=a.grace_hours, reel_min_delay=a.reel_min_delay,
+              reel_active_from=datetime.fromisoformat(a.reel_active_from).replace(tzinfo=CAIRO) if a.reel_active_from else None,
               active_from=datetime.fromisoformat(a.active_from).replace(tzinfo=CAIRO) if a.active_from else None)
     md = summary_markdown(rep) + "\n\n" + trigger_line(now)
     print(md)

@@ -301,6 +301,56 @@ class ConnectTransport(ComposioTransport):
         return self._unwrap(resp.get("data"))
 
 
+    # غلاف فيسبوك: نفس خطوة الوكيل 3ب بالظبط. الأداة FACEBOOK_SET_VIDEO_THUMBNAIL تحتاج ملفًا
+    # مرفوعًا (s3key)، والرفع متاح فقط داخل COMPOSIO_REMOTE_WORKBENCH عبر upload_local_file.
+    THUMB_RETRY_WAIT = 120  # فيسبوك يرفض الغلاف لو الفيديو لسه بيتعالج: نستنى دقيقتين ونعيد مرة
+
+    def _workbench(self, code: str) -> str:
+        import json as _json
+        self._ensure_session()
+        res = self._rpc("tools/call", {"name": "COMPOSIO_REMOTE_WORKBENCH", "arguments": {
+            "code_to_execute": code, "thought": "Set Facebook reel cover",
+            "current_step": "FB_THUMBNAIL"}})
+        text = "".join(c.get("text", "") for c in res.get("content", []) if c.get("type") == "text")
+        try:
+            return _json.dumps(_json.loads(text), ensure_ascii=False)
+        except ValueError:
+            return text
+
+    @staticmethod
+    def thumbnail_code(video_id: str, cover_url: str, page_id: str, account: str) -> str:
+        """كود الخطوة. القيم تدخل كنصوص JSON فقط، فلا يمكن أن تتحول لكود."""
+        import json as _json
+        return (
+            "import json, urllib.request\n"
+            f"cover = json.loads({_json.dumps(_json.dumps(cover_url))})\n"
+            f"vid = json.loads({_json.dumps(_json.dumps(str(video_id)))})\n"
+            f"page = json.loads({_json.dumps(_json.dumps(str(page_id)))})\n"
+            f"acc = json.loads({_json.dumps(_json.dumps(account))})\n"
+            "urllib.request.urlretrieve(cover, '/tmp/cover.jpg')\n"
+            "up, err = upload_local_file('/tmp/cover.jpg')\n"
+            "if err:\n"
+            "    print('THUMB_ERR upload ' + str(err)[:200])\n"
+            "else:\n"
+            "    d = up.get('data', up) if isinstance(up, dict) else {}\n"
+            "    key = d.get('s3key') or (d.get('data') or {}).get('s3key')\n"
+            "    r, err = run_composio_tool('FACEBOOK_SET_VIDEO_THUMBNAIL', {'page_id': page, 'video_id': vid,"
+            " 'is_preferred': True, 'source': {'name': 'cover.jpg', 'mimetype': 'image/jpeg', 's3key': key}},"
+            " account=acc)\n"
+            "    print('THUMB_ERR ' + str(err)[:200] if err else 'THUMB_OK')\n"
+        )
+
+    def set_fb_thumbnail(self, video_id, cover_url):
+        code = self.thumbnail_code(video_id, cover_url, self.page_id, self.fb_acc)
+        out = self._workbench(code)
+        if "THUMB_OK" in out:
+            return None
+        time.sleep(self.THUMB_RETRY_WAIT)
+        out = self._workbench(code)
+        if "THUMB_OK" not in out:
+            raise PublishError(f"غلاف فيسبوك: {out[:200]}")
+        return None
+
 # ---------------------------------------------------------------- Graph API
 class GraphTransport:
     """واجهة Meta الرسمية مباشرة (Instagram API with Facebook Login).
