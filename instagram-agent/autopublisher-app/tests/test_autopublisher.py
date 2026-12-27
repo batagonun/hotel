@@ -306,5 +306,64 @@ class TestTriggerLine(Base):
         self.assertIn("المُشغّل: خارجي", r.stdout)
 
 
+class TestReelHandover(Base):
+    """نقل الريلز من الوكيل للبرنامج ببداية محددة مسبقًا (REEL_ACTIVE_FROM)."""
+
+    def test_reels_before_start_stay_with_agent(self):
+        t = MockTransport()
+        rep = run(self.q, t, now=cairo("2026-12-16T10:01"), check_tomorrow=False, formats={"REEL"},
+                  reel_active_from=cairo("2026-12-17T00:00"))
+        self.assertFalse(any(c[0] == "ig" for c in t.calls))
+        self.assertTrue(rep.ok, rep.problems)
+
+    def test_reels_from_start_are_published_once(self):
+        t = MockTransport()
+        run(self.q, t, now=cairo("2026-12-16T10:01"), check_tomorrow=False,
+            reel_active_from=cairo("2026-12-16T00:00"))
+        run(self.q, t, now=cairo("2026-12-16T10:20"), check_tomorrow=False,
+            reel_active_from=cairo("2026-12-16T00:00"))
+        self.assertEqual([c[0] for c in t.calls if c[0] != "thumb"], ["ig", "fb"])
+
+    def test_no_tomorrow_alert_before_start(self):
+        rep = run(self.q, MockTransport(), now=cairo("2026-12-20T19:20"),
+                  reel_active_from=cairo("2026-12-30T00:00"))
+        self.assertFalse(any("مفيش ريل" in x for x in rep.problems))
+
+    def test_tomorrow_alert_from_start(self):
+        rep = run(self.q, MockTransport(), now=cairo("2026-12-29T19:20"),
+                  reel_active_from=cairo("2026-12-30T00:00"))
+        self.assertTrue(any("مفيش ريل" in x for x in rep.problems))
+
+    def test_foreign_cover_url_blocked(self):
+        p = self.q / "2026-12-16-zuhair.json"
+        d = json.loads(p.read_text(encoding="utf-8"))
+        d["cover_url"] = "https://evil.example.com/c.jpg"
+        p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        t = MockTransport()
+        rep = run(self.q, t, now=cairo("2026-12-16T10:01"), check_tomorrow=False)
+        self.assertEqual([c for c in t.calls if c[0] == "ig"], [])
+        self.assertFalse(rep.ok)
+
+    def test_thumbnail_code_is_valid_and_quotes_values(self):
+        from autopublisher.transports import ConnectTransport
+        nasty = "https://raw.githubusercontent.com/batagonun/hotel/x/a'b\"c.jpg"
+        code = ConnectTransport.thumbnail_code("123", nasty, "1440501585815009", "batagonun-page")
+        compile(code, "<thumb>", "exec")
+        ns = {}
+        exec(code.split("urllib.request.urlretrieve")[0], ns)
+        self.assertEqual(ns["cover"], nasty)
+        self.assertEqual(ns["acc"], "batagonun-page")
+        self.assertIn("FACEBOOK_SET_VIDEO_THUMBNAIL", code)
+
+    def test_connect_thumbnail_retries_once_after_wait(self):
+        from autopublisher import transports as tr
+        ct = tr.ConnectTransport.__new__(tr.ConnectTransport)
+        ct.page_id, ct.fb_acc = "1", "batagonun-page"
+        outs = iter(["THUMB_ERR processing", "THUMB_OK"])
+        ct._workbench = lambda code: next(outs)
+        ct.THUMB_RETRY_WAIT = 0
+        self.assertIsNone(ct.set_fb_thumbnail("9", "https://raw.githubusercontent.com/batagonun/hotel/x.jpg"))
+
+
 if __name__ == "__main__":
     unittest.main()

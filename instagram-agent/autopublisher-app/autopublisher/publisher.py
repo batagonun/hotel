@@ -99,7 +99,8 @@ def _mark_published(post: Post, ig: dict | None, now: datetime, dry: bool):
 def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
         ledger_path: Path | None = None, formats: set[str] | None = None,
         dry_run: bool = False, grace_hours: float = 6.0, check_tomorrow: bool | None = None,
-        active_from: datetime | None = None, reel_min_delay: float = 0.0) -> Report:
+        active_from: datetime | None = None, reel_min_delay: float = 0.0,
+        reel_active_from: datetime | None = None) -> Report:
     now = now or datetime.now(CAIRO)
     formats = formats or {"REEL", "STORY"}
     ledger = Ledger(ledger_path or queue_root / "state" / "autopublish-ledger.json")
@@ -107,6 +108,14 @@ def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
     stories = StoryCheck(transport)
     posts = load_queue(queue_root)
     plan = plan_run(posts, now, grace_hours=grace_hours, active_from=active_from)
+
+    # بداية مستقلة للريلز: ما قبلها يفضل مع الوكيل القديم حتى لو الريلز مفعّلة في FORMATS،
+    # فيبقى التفعيل خطوة واحدة مسبقة من غير ما يعتمد على تغيير في ساعة بعينها.
+    if reel_active_from:
+        def _reel_ok(p): return p.fmt != "REEL" or p.due_at >= reel_active_from
+        plan.due = [p for p in plan.due if _reel_ok(p)]
+        plan.too_late = [p for p in plan.too_late if _reel_ok(p)]
+        plan.invalid = [(p, e) for p, e in plan.invalid if _reel_ok(p)]
 
     # البرنامج مسؤول فقط عن الصيغ المفعّلة في المرحلة الحالية؛ الباقي ما زال مع الوكيل القديم
     plan.invalid = [(p, e) for p, e in plan.invalid if p.fmt in formats]
@@ -141,7 +150,8 @@ def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
         if post.fmt == "REEL" and now < post.due_at + timedelta(minutes=reel_min_delay):
             rep.skipped.append(f"{post.post_id}: في انتظار مهلة التعويض ({reel_min_delay:g} دقيقة)")
             continue
-        if not post.data["media_url"].startswith(ALLOWED_MEDIA_PREFIXES):
+        if not post.data["media_url"].startswith(ALLOWED_MEDIA_PREFIXES) or (
+                post.data.get("cover_url") and not post.data["cover_url"].startswith(ALLOWED_MEDIA_PREFIXES)):
             rep.problems.append(f"{post.post_id}: رابط الوسائط خارج المستودع المعتمد، لم يُنشر")
             continue
         try:
@@ -157,7 +167,9 @@ def run(queue_root: Path, transport: Transport, *, now: datetime | None = None,
     # فحص المساء: هل يوجد ريل معتمد لبكرة؟ (بديل تنبيه 19:15 في المهمة القديمة)
     if check_tomorrow is None:
         check_tomorrow = now.astimezone(CAIRO).hour >= 19
-    if check_tomorrow and "REEL" in formats and not tomorrow_has_reel(posts, now):
+    tomorrow_ours = (reel_active_from is None or
+                     (now.astimezone(CAIRO) + timedelta(days=1)).date() >= reel_active_from.astimezone(CAIRO).date())
+    if check_tomorrow and "REEL" in formats and tomorrow_ours and not tomorrow_has_reel(posts, now):
         rep.problems.append("مفيش ريل معتمد لبكرة")
     return rep
 
