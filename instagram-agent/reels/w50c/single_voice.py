@@ -9,7 +9,7 @@ for L, l in zip(S['layers'], lines): L['_say'] = l
 txt = f'{H}/{rid}-voice.txt'; wav = f'{H}/{rid}-voice.wav'
 open(txt, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
 if not os.path.exists(wav) or '--regen' in sys.argv:
-    subprocess.run(['python3', '-I', f'{ROOT}/tools/tts.py', txt, wav, '--topic', S['voice_topic']], check=True, env=dict(os.environ, GEMINI_API_KEY='dummy'))
+    subprocess.run(['python3', '-I', f'{ROOT}/tools/tts.py', txt, wav, '--topic', S['voice_topic']], check=True, env=dict(os.environ, GEMINI_API_KEY=os.environ.get('GEMINI_API_KEY', 'dummy')))
 o = subprocess.run(['ffmpeg', '-i', wav, '-af', 'silencedetect=noise=-35dB:d=0.3', '-f', 'null', '-'], capture_output=True, text=True).stderr
 ps = [(float(a) + float(b)) / 2 for a, b in zip(re.findall(r'silence_start: ([\d.]+)', o), re.findall(r'silence_end: ([\d.]+)', o))]
 h, m, s = re.search(r'Duration: (\d+):(\d+):([\d.]+)', o).groups(); dur = int(h) * 3600 + int(m) * 60 + float(s)
