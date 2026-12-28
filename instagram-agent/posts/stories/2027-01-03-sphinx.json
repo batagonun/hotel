@@ -3,9 +3,11 @@
  "post": "2027-01-03-sphinx-story",
  "teases": "2027-01-04-sphinx",
  "date": "2027-01-03T19:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "STORY",
  "media": "out/w50c/stories/2027-01-03-sphinx.jpg",
  "publish_via": "composio",
- "media_url": "https://raw.githubusercontent.com/batagonun/hotel/cc5edceb2606468b11711942bc5d946e9953bbea/instagram-agent/out/w50c/stories/2027-01-03-sphinx.jpg"
+ "media_url": "https://raw.githubusercontent.com/batagonun/hotel/cc5edceb2606468b11711942bc5d946e9953bbea/instagram-agent/out/w50c/stories/2027-01-03-sphinx.jpg",
+ "approved": "2026-12-28",
+ "approval_text": "موافق على الأربعة"
 }

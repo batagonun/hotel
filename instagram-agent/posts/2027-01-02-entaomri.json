@@ -2,11 +2,13 @@
  "batch": "2026-12-w53",
  "post": "2027-01-02-entaomri",
  "date": "2027-01-02T10:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "REEL",
  "caption": "أم كلثوم وعبد الوهاب… سنين طويلة في القمة، ومفيش بينهم لحن واحد 🎙️\n\nفي 23 يوليو 1963، في حفل عيد الثورة، عبد الناصر طلب منهم يشتغلوا سوا (ده حسب رواية مركز توثيق التراث).\nوابن عبد الوهاب بيقول إنه كان تشجيع، مش أمر.\n\nو6 فبراير 1964، أم كلثوم غنّت «إنت عمري» لأول مرة.\nكلمات أحمد شفيق كامل، ولحن عبد الوهاب، ومقدمة فيها جيتار 🎸\nوالناس سمّوه «لقاء السحاب».\n\nأول مرة سمعتها كانت فين؟ ومع مين؟ 👇\n\nبكرة: «إذا الشعب يومًا أراد الحياة»… مين قالها؟\n\n📚 المصادر: التلفزيون العربي، «لقاء السحاب» · مركز توثيق التراث الحضاري والطبيعي\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Inspired\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#حكاية_أغنية #إنت_عمري #أم_كلثوم #محمد_عبد_الوهاب",
  "media": "out/w50c/entaomri.mp4",
  "publish_via": "composio",
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/cc5edceb2606468b11711942bc5d946e9953bbea/instagram-agent/out/w50c/entaomri.mp4",
- "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/cc5edceb2606468b11711942bc5d946e9953bbea/instagram-agent/out/covers/2027-01-02-entaomri.jpg"
+ "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/cc5edceb2606468b11711942bc5d946e9953bbea/instagram-agent/out/covers/2027-01-02-entaomri.jpg",
+ "approved": "2026-12-28",
+ "approval_text": "موافق على الأربعة"
 }

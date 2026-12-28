@@ -2,11 +2,13 @@
  "batch": "2026-12-w53",
  "post": "2027-01-03-shabbi",
  "date": "2027-01-03T10:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "REEL",
  "caption": "«إذا الشّعبُ يومًا أرادَ الحياةَ\nفلا بدَّ أن يستجيبَ القدرْ»\n\nكلنا حافظينه. صاحبه أبو القاسم الشابي، شاعر تونسي اتولد سنة 1909.\nكان مريض بالقلب، ومات في أكتوبر 1934… وعنده 25 سنة.\n\nومن أبيات القصيدة دي جزء في النشيد الوطني التونسي لحد النهارده 🇹🇳\n\nوفيها كمان:\n«ومن يتهيّبْ صعودَ الجبالِ\nيعشْ أبدَ الدهرِ بينَ الحفرْ»\n\nإيه الجبل اللي خايف تطلعه؟ 👇\n\nبكرة: أنف أبو الهول… نابليون مظلوم؟\n\n📚 المصادر: قصيدة «إرادة الحياة» · ويكيبيديا، «أبو القاسم الشابي»\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Tabuk\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#بيت_وحكاية #أبو_القاسم_الشابي #إرادة_الحياة #شعر_عربي",
  "media": "out/w50c/shabbi.mp4",
  "publish_via": "composio",
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/cc5edceb2606468b11711942bc5d946e9953bbea/instagram-agent/out/w50c/shabbi.mp4",
- "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/cc5edceb2606468b11711942bc5d946e9953bbea/instagram-agent/out/covers/2027-01-03-shabbi.jpg"
+ "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/cc5edceb2606468b11711942bc5d946e9953bbea/instagram-agent/out/covers/2027-01-03-shabbi.jpg",
+ "approved": "2026-12-28",
+ "approval_text": "موافق على الأربعة"
 }
