@@ -3,9 +3,11 @@
  "post": "2027-01-09-adaouni-story",
  "teases": "2027-01-10-adaouni",
  "date": "2027-01-09T19:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "STORY",
  "media": "out/w50c/stories/2027-01-09-adaouni.jpg",
  "publish_via": "composio",
- "media_url": "https://raw.githubusercontent.com/batagonun/hotel/150dc1d27438c82acedd37aff84065dc2e0db8fc/instagram-agent/out/w50c/stories/2027-01-09-adaouni.jpg"
+ "media_url": "https://raw.githubusercontent.com/batagonun/hotel/150dc1d27438c82acedd37aff84065dc2e0db8fc/instagram-agent/out/w50c/stories/2027-01-09-adaouni.jpg",
+ "approved": "2026-12-29T13:58:38+00:00",
+ "approval_text": "اضاعونى تمام"
 }

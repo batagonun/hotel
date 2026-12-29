@@ -2,11 +2,13 @@
  "batch": "2026-12-w53",
  "post": "2027-01-10-adaouni",
  "date": "2027-01-10T10:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "REEL",
  "caption": "«أضاعوني وأيَّ فتًى أضاعوا\nليومِ كريهةٍ وسِدادِ ثغرِ»\n\nالبيت للعرجي، وقاله وهو في السجن.\n\nوبعدها بسنين، كان لأبي حنيفة جار بيردده كل ليلة.\nليلة الصوت انقطع، وعرف إن العسس أخدوه.\nراح للأمير بنفسه لحد ما طلّعه، وسأله: «يا فتى، أضعناك؟»\nقال: لا، بل حفظت ورعيت.\n\nمين الجار اللي وقف جنبك؟ 👇\n\nبكرة: حجر واحد فتح لنا كلام آلاف السنين\n\n📚 المصدر: ابن خلكان «وفيات الأعيان» · ابن قتيبة «الشعر والشعراء»\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Hidden Agenda\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#بيت_وحكاية #شعر_عربي #أبو_حنيفة #العرجي",
  "media": "out/w50c/adaouni.mp4",
  "publish_via": "composio",
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/150dc1d27438c82acedd37aff84065dc2e0db8fc/instagram-agent/out/w50c/adaouni.mp4",
- "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/150dc1d27438c82acedd37aff84065dc2e0db8fc/instagram-agent/out/covers/2027-01-10-adaouni.jpg"
+ "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/150dc1d27438c82acedd37aff84065dc2e0db8fc/instagram-agent/out/covers/2027-01-10-adaouni.jpg",
+ "approved": "2026-12-29T13:58:38+00:00",
+ "approval_text": "اضاعونى تمام"
 }
