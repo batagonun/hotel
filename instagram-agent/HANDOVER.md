@@ -185,3 +185,6 @@
 
 - **Composio session «vast»:** إنستجرام account «batagonun» (ig_user_id 17841400744183134)، وفيسبوك account «batagonun-page» (page_id 1440501585815009). الجلسة الجديدة محتاجاها للقياس بس.
 - **القياس:** `INSTAGRAM_GET_IG_MEDIA_INSIGHTS` (views وreach وshares وsaved).
+
+## نطق الأسماء في التعليق الصوتي
+- في نص الصوت (`say`) اكتب أسماء الأعلام من غير تشكيل، وشكّل باقي الكلام عادي (ملاحظة المستخدم على «السنباطي»).
