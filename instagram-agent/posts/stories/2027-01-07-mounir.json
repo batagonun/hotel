@@ -3,9 +3,11 @@
  "post": "2027-01-07-mounir-story",
  "teases": "2027-01-08-mounir",
  "date": "2027-01-07T19:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "STORY",
  "media": "out/w50c/stories/2027-01-07-mounir.jpg",
  "publish_via": "composio",
- "media_url": "https://raw.githubusercontent.com/batagonun/hotel/99731fd2fbc1829aca71d039934c7a29123dfe78/instagram-agent/out/w50c/stories/2027-01-07-mounir.jpg"
+ "media_url": "https://raw.githubusercontent.com/batagonun/hotel/99731fd2fbc1829aca71d039934c7a29123dfe78/instagram-agent/out/w50c/stories/2027-01-07-mounir.jpg",
+ "approved": "2026-12-29T10:38Z",
+ "approval_text": "موافق على الأربعة"
 }
