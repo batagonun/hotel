@@ -10,7 +10,7 @@
  "layers": [
   {
    "type": "cards",
-   "dur": 4.62,
+   "dur": 4.68,
    "bg": "../../assets/w50c/hd-nile.png",
    "kb": "in",
    "cards": [
@@ -24,7 +24,7 @@
   },
   {
    "type": "cards",
-   "dur": 3.48,
+   "dur": 4.12,
    "bg": "../../assets/w50c/hd-dam.png",
    "kb": "out",
    "cards": [
@@ -38,7 +38,7 @@
   },
   {
    "type": "cards",
-   "dur": 3.47,
+   "dur": 3.75,
    "bg": "../../assets/w50c/hd-radio.png",
    "kb": "in",
    "cards": [
@@ -52,7 +52,7 @@
   },
   {
    "type": "cards",
-   "dur": 4.25,
+   "dur": 3.74,
    "bg": "../../assets/w50c/hd-radio.png",
    "kb": "out",
    "cards": [
@@ -66,7 +66,7 @@
   },
   {
    "type": "cards",
-   "dur": 3.93,
+   "dur": 4.34,
    "bg": "../../assets/w50c/hd-dam.png",
    "kb": "in",
    "cards": [
@@ -76,11 +76,11 @@
      "at": 0.3
     }
    ],
-   "_say": "وَفِيهَا قُلْنَا: هَنِبْنِي وَدِحْنَا بَنِينَا السَّدَّ الْعَالِي."
+   "_say": "وَفِيهَا قُلْنَا هَنِبْنِي وَدِحْنَا بَنِينَا السَّدَّ الْعَالِي."
   },
   {
    "type": "cards",
-   "dur": 5.71,
+   "dur": 6.02,
    "bg": "../../assets/w50c/hd-nile.png",
    "kb": "out",
    "cards": [
@@ -94,7 +94,7 @@
   },
   {
    "type": "cards",
-   "dur": 5.32,
+   "dur": 5.51,
    "bg": "../../assets/w50c/hd-nile.png",
    "kb": "in",
    "cards": [
