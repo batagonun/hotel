@@ -2,11 +2,12 @@
  "batch": "2026-12-w53",
  "post": "2027-01-09-sadd",
  "date": "2027-01-09T10:00",
- "status": "awaiting_approval",
+ "status": "cancelled",
  "format": "REEL",
  "caption": "9 يناير 1960… يوم ما اتحط حجر أساس السد العالي 🇪🇬\n\nوعبد الحليم حكى الحكاية كلها في «حكاية شعب»:\nكلمات أحمد شفيق كامل، وألحان كمال الطويل.\nوالكورس فيها بيقول: «قلنا هنبني وآدي احنا بنينا السد العالي».\n\nالسد اتفتح رسميًا يوم 15 يناير 1971.\n\nحد من عيلتك اشتغل فيه أو فاكر أيامه؟ احكيلنا 👇\n\nبكرة: بيت كان جار أبي حنيفة بيردده كل ليلة\n\n📚 المصدر: ويكيبيديا «السد العالي» و«حكاية شعب»\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Tabuk\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#السد_العالي #عبدالحليم_حافظ #تاريخ_مصر #أسوان",
  "media": "out/w50c/sadd.mp4",
  "publish_via": "composio",
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/f5e827246c679d61a96b0f8a288211ee7aaa116e/instagram-agent/out/w50c/sadd.mp4",
- "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/150dc1d27438c82acedd37aff84065dc2e0db8fc/instagram-agent/out/covers/2027-01-09-sadd.jpg"
+ "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/150dc1d27438c82acedd37aff84065dc2e0db8fc/instagram-agent/out/covers/2027-01-09-sadd.jpg",
+ "cancel_reason": "المستخدم طلب شيله ووضع ريل تاني مكانه"
 }
