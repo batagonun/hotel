@@ -145,3 +145,20 @@ HOOKS  (scored)
 Shooting #5: the ratio is believable, it reads in one glance on screen,
 and the number is yours.
 ```
+
+## Arabic scripts
+
+`hookscore.py` and `beats.py` read Egyptian colloquial and Modern Standard
+Arabic: Arabic words are tokenised, Arabic-Indic digits and spelled-out numbers
+and money count as concrete, and Arabic greetings (أهلًا، يا جماعة), preambles
+(في الفيديو ده، هنتكلم عن) and "don't scroll" openers (متقلبش) are dealbreakers.
+`beats.py` times Arabic at 110 wpm when the script is vocalised (fusha
+narration) and 140 when it is not (colloquial). Pass `--style poetry` (100 wpm)
+for recited poetry. The rates are medians of 28 real narrations of this account
+(December 2026, pauses included); the finished reel also adds about 4 seconds of
+lead-in and closing card. `--wpm` still overrides everything.
+
+The 74-hook validation in `hookscore.py` was English only. For Arabic, use the
+score to kill obviously weak hooks, never to choose between two decent ones.
+A recited verse is not a hook in this sense and will score low by design:
+judge poetry openers by ear.
