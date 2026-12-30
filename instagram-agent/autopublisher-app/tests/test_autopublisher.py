@@ -365,5 +365,55 @@ class TestReelHandover(Base):
         self.assertIsNone(ct.set_fb_thumbnail("9", "https://raw.githubusercontent.com/batagonun/hotel/x.jpg"))
 
 
+class TestInstagramProcessingWait(Base):
+    """الريل يحتاج أحيانًا أكثر من 45 ثانية تجهيز في إنستجرام (29 و30 ديسمبر 2026)."""
+    WAITING = ("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: Container 1 did not reach FINISHED status within "
+               "45 seconds. Last status: IN_PROGRESS. For videos/reels, try increasing max_wait_seconds")
+
+    def _publish(self, replies):
+        from unittest import mock
+        from autopublisher import transports
+        t = transports.ConnectTransport({"COMPOSIO_CONSUMER_KEY": "x"})
+        calls = []
+
+        def run(slug, args, account):
+            calls.append(slug)
+            if slug == "INSTAGRAM_POST_IG_USER_MEDIA":
+                return {"id": "c1"}
+            if slug == "INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH":
+                self.assertEqual(args["creation_id"], "c1")
+                r = replies.pop(0)
+                if isinstance(r, Exception):
+                    raise r
+                return r
+            return {"data": [{"permalink": "https://www.instagram.com/reel/x/"}]}
+
+        with mock.patch.object(t, "_run", side_effect=run), mock.patch.object(transports.time, "sleep"):
+            try:
+                return t.publish_ig("REELS", "https://example.com/v.mp4", "c"), calls
+            except transports.PublishError as e:
+                return e, calls
+
+    def test_waits_while_in_progress_then_publishes_once(self):
+        from autopublisher.transports import PublishError
+        res, calls = self._publish([PublishError(self.WAITING), PublishError(self.WAITING), {"id": "m1"}])
+        self.assertEqual(res["id"], "m1")
+        self.assertEqual(calls.count("INSTAGRAM_POST_IG_USER_MEDIA"), 1)
+        self.assertEqual(calls.count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH"), 3)
+
+    def test_other_errors_are_not_retried(self):
+        from autopublisher.transports import PublishError
+        for msg in ("HTTP 500", "Container 1 Last status: ERROR"):
+            res, calls = self._publish([PublishError(msg), {"id": "m1"}])
+            self.assertIsInstance(res, PublishError)
+            self.assertEqual(calls.count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH"), 1)
+
+    def test_gives_up_after_six_tries(self):
+        from autopublisher.transports import PublishError
+        res, calls = self._publish([PublishError(self.WAITING)] * 6)
+        self.assertIsInstance(res, PublishError)
+        self.assertEqual(calls.count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH"), 6)
+
+
 if __name__ == "__main__":
     unittest.main()

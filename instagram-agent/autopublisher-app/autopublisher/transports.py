@@ -169,8 +169,15 @@ class ComposioTransport:
         if not cid:
             raise PublishError(f"لم يرجع creation_id: {c}")
         for _ in range(6):
-            p = self._run("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH",
-                          {"ig_user_id": "me", "creation_id": cid, "max_wait_seconds": 45}, self.ig_acc)
+            try:
+                p = self._run("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH",
+                              {"ig_user_id": "me", "creation_id": cid, "max_wait_seconds": 45}, self.ig_acc)
+            except PublishError as e:
+                # الأداة ترجع خطأ لو الفيديو لسه بيتجهز. الحاوية لم تُنشر، فنكرر على نفس الحاوية.
+                # أي خطأ آخر يخرج فورًا، حتى لا يتكرر نشر تم بالفعل.
+                if "Last status: IN_PROGRESS" not in str(e):
+                    raise
+                p = {}
             if p.get("id"):
                 return {"id": p["id"], "permalink": self._permalink()}
             time.sleep(20)
