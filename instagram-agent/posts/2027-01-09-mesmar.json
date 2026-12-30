@@ -2,11 +2,13 @@
  "batch": "2026-12-w53",
  "post": "2027-01-09-mesmar",
  "date": "2027-01-09T10:00",
- "status": "awaiting_approval",
+ "status": "scheduled",
  "format": "REEL",
  "caption": "باع بيته كله… إلا مسمار واحد 🔨\n\nالحكاية الشعبية بتقول إن جحا عرض بيته للبيع، واشترط إن مسمار في الحيطة يفضل بتاعه.\nالمشتري استهون بالشرط ووافق.\nبعدها جحا بقى ييجي كل شوية يطمّن على مسماره، وفي ليلة قلع الجبّة ونام تحته.\nلحد ما الراجل زهق وساب له البيت.\n\nومن يومها «مسمار جحا» مثل للحجة الصغيرة اللي وراها طمع كبير.\n\nفيه «مسمار جحا» في حياتك؟ احكيلنا من غير أسامي 👇\n\nبكرة: «أضاعوني»… وجار أبي حنيفة\n\n📚 حكاية شعبية متداولة، ما لقيناش لها مصدر قديم\n🤖 الصور مولّدة بالذكاء الاصطناعي (MAGNIFIC) وصوت الراوي متولّد بالذكاء الاصطناعي (Gemini)\n🎵 Music: \"Sneaky Snitch\" Kevin MacLeod (incompetech.com), CC BY 4.0\n\n#مسمار_جحا #جحا #أمثال_شعبية #حكايات",
  "media": "out/w50c/mesmar.mp4",
  "publish_via": "composio",
  "media_url": "https://raw.githubusercontent.com/batagonun/hotel/62c8c1074741a7ed5d857e425f46431b58a1c804/instagram-agent/out/w50c/mesmar.mp4",
- "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/62c8c1074741a7ed5d857e425f46431b58a1c804/instagram-agent/out/covers/2027-01-09-mesmar.jpg"
+ "cover_url": "https://raw.githubusercontent.com/batagonun/hotel/62c8c1074741a7ed5d857e425f46431b58a1c804/instagram-agent/out/covers/2027-01-09-mesmar.jpg",
+ "approved": "2026-12-30T17:03:33Z",
+ "approval_text": "اعتمد الاتنين"
 }
