@@ -34,7 +34,20 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.join(HERE, "..", "ig-reel", "hooks.json")
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
+# Same word characters as ig-reel/hookscore.py, kept here so ig-viral still runs on its own.
+WORD_RE = re.compile(r"[A-Za-z0-9$%'’\-\u0621-\u063A\u0640-\u0652\u0660-\u0669\u0670]+")
+AR_LETTER = re.compile(r"[\u0621-\u064A]")
+AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+def is_arabic(text):
+    return len(AR_LETTER.findall(text)) > len(re.findall(r"[A-Za-z]", text))
+
+
+def norm_ar(text):
+    """Analysis form only: no harakat or tatweel, ا for alef forms, ه for ة, ي for ى."""
+    t = re.sub(r"[\u0640\u064B-\u0652\u0670]", "", text.translate(AR_DIGITS))
+    return re.sub("[أإآٱ]", "ا", t).replace("ة", "ه").replace("ى", "ي").strip()
 
 try:                                              # optional: score the hooks too
     sys.path.insert(0, os.path.join(HERE, "..", "ig-reel"))
@@ -51,14 +64,19 @@ def load_formulas(path):
     by_id = {h["id"]: h for h in d["hooks"]}
     order = d.get("classify_order") or sorted(by_id)
     return [(by_id[i]["id"], by_id[i]["name"],
-             re.compile(by_id[i]["match"], re.IGNORECASE)) for i in order if i in by_id]
+             re.compile(by_id[i]["match"], re.IGNORECASE),
+             re.compile(by_id[i]["match_ar"]) if by_id[i].get("match_ar") else None)
+            for i in order if i in by_id]
 
 
 def classify(hook, formulas):
     if not formulas:
         return None, "unclassified"
-    for fid, name, pattern in formulas:
-        if pattern.search(hook):
+    arabic = is_arabic(hook)
+    text = norm_ar(hook) if arabic else hook
+    for fid, name, pattern, pattern_ar in formulas:
+        rule = pattern_ar if arabic else pattern
+        if rule and rule.search(text):
             return fid, name
     return None, "unclassified"
 
@@ -98,7 +116,9 @@ def analyse(rows, formulas):
         r["baseline"] = base
         r["outlier"] = round(r["views"] / base, 2) if base else None
         r["formula_id"], r["formula"] = classify(r["hook"], formulas)
-        r["words"] = len(WORD_RE.findall(r["hook"]))
+        r["words"] = len(WORD_RE.findall(re.sub(r"(?<=\d),(?=\d)", "", r["hook"])))
+        # Arabic rules are first-pass keyword rules, never validated on a labelled set.
+        r["formula_review"] = is_arabic(r["hook"])
         if score_hook:
             _, overall, verdict, _ = score_hook(r["hook"])
             r["hook_score"], r["hook_verdict"] = round(overall, 1), verdict
@@ -126,6 +146,7 @@ def analyse(rows, formulas):
         "top_words": med(top, "words"),
         "bottom_words": med(bottom, "words"),
         "unclassified": sum(1 for r in ranked if r["formula"] == "unclassified"),
+        "needs_review": sum(1 for r in ranked if r["formula_review"]),
     }
 
 
@@ -153,6 +174,9 @@ def render(a, out=sys.stdout):
           f"vs bottom {a['bottom_words']} words", file=out)
     print(f"  unclassified:          {a['unclassified']} of {a['n']}. Read those by hand, "
           "they are where a formula you do not have yet is hiding.", file=out)
+    if a["needs_review"]:
+        print(f"  Arabic hooks:          {a['needs_review']}. Their formula names are a first guess; "
+              "read each one before you count it.", file=out)
     print("\n  A hand-collected batch is evidence, not proof. Twelve reels shows you "
           "nothing;\n  forty across six accounts shows you something. Collect more before "
           "you believe it.\n", file=out)
@@ -171,7 +195,15 @@ def to_markdown(a):
     return "\n".join(lines) + "\n"
 
 
+def use_utf8():
+    """Windows consoles and pipes default to a legacy code page that cannot print Arabic."""
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
+
 def main():
+    use_utf8()
     ap = argparse.ArgumentParser(description="Rank collected reels by outlier multiple.")
     ap.add_argument("input", nargs="?", default="-", help="TSV file, or - for stdin")
     ap.add_argument("--hooks", default=HOOKS, help="path to ig-reel/hooks.json")

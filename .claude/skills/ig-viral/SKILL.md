@@ -119,6 +119,11 @@ It computes the outlier multiple, names the hook formula using the same 26
 formulas `/ig-reel` writes from, scores each hook with `hookscore.py`, and
 prints what separates the top third from the bottom third.
 
+Arabic hooks are counted and matched too, on a copy without harakat (the hook in
+the file is never rewritten). The Arabic rules (`match_ar` in `hooks.json`) are
+keyword rules that no labelled set has validated, so every Arabic row carries
+`formula_review: true`. Read the hook before you count its formula.
+
 ## Step 4: say what it means, carefully
 
 Report three things and no more:
